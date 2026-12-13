@@ -5649,6 +5649,22 @@
     "Reset Vehicle to Stock": "Reset Vehicle to Stock",
     "Removes applied custom parts, presets, tint & neon back to stock!": "Removes applied custom parts, presets, tint & neon back to stock!",
     "WARNING: Do Not Save as NPC": "WARNING: Do Not Save as NPC",
-    "Restore Jason/Lucia before saving — saving as an NPC can break your model on reload!": "Restore Jason/Lucia before saving — saving as an NPC can break your model on reload!"
+    "Restore Jason/Lucia before saving — saving as an NPC can break your model on reload!": "Restore Jason/Lucia before saving — saving as an NPC can break your model on reload!",
+    "Room Password / Static Code": "Room Password / Static Code",
+    "Reusable static room code & password (up to 24 chars; blank clears; hidden on HUD).": "Reusable static room code & password (up to 24 chars; blank clears; hidden on HUD).",
+    "Filter playable skins by gender: All, Male, or Female!": "Filter playable skins by gender: All, Male, or Female!",
+    "Bodyguard Accuracy": "Bodyguard Accuracy",
+    "Optional combat accuracy for all active & newly spawned Bodyguards.": "Optional combat accuracy for all active & newly spawned Bodyguards.",
+    "Bodyguard Engagement Range": "Bodyguard Engagement Range",
+    "Optional threat detection & combat engagement radius for Bodyguards.": "Optional threat detection & combat engagement radius for Bodyguards.",
+    "Bodyguard Car Sidearm": "Bodyguard Car Sidearm",
+    "Optional sidearm Bodyguards use inside vehicles (restores primary on foot).": "Optional sidearm Bodyguards use inside vehicles (restores primary on foot).",
+    "---keybinds.ini (Any Menu Action)---": "---keybinds.ini (Any Menu Action)---",
+    "keybinds.ini Status": "keybinds.ini Status",
+    "Bind ANY menu button/toggle or .ms macro in menyooStuff/keybinds.ini (Ctrl+F7 reloads).": "Bind ANY menu button/toggle or .ms macro in menyooStuff/keybinds.ini (Ctrl+F7 reloads).",
+    "Reload keybinds.ini": "Reload keybinds.ini",
+    "Hot-reloads menyooStuff/keybinds.ini immediately without restarting.": "Hot-reloads menyooStuff/keybinds.ini immediately without restarting.",
+    "Create Sample keybinds.ini": "Create Sample keybinds.ini",
+    "Writes a commented starter menyooStuff/keybinds.ini if one does not already exist.": "Writes a commented starter menyooStuff/keybinds.ini if one does not already exist."
   }
 }

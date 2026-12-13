@@ -33,7 +33,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$SCRIPT_VERSION = "v4.1.1"
+$SCRIPT_VERSION = "v4.1.4"
 $RepoRoot = (Resolve-Path -LiteralPath (Split-Path -Parent $PSScriptRoot)).Path
 
 function Copy-TreeLiteral([string]$SrcDir, [string]$DstDir) {
@@ -140,7 +140,7 @@ function Copy-FileSafeHotSwap([string]$SrcPath, [string]$DstPath, [string]$Targe
             if ($destDir) {
                 $normDir = $destDir.TrimEnd('\') + '\'
                 $checkDirs.Add($normDir)
-                if ((Split-Path -Leaf $destDir) -ieq "bin") {
+                if ((Split-Path -Leaf $destDir) -match '^(?i)bins?$') {
                     $parentDir = Split-Path -Parent $destDir
                     if ($parentDir -and $parentDir.Length -gt 3) {
                         $checkDirs.Add(($parentDir.TrimEnd('\') + '\'))
@@ -731,14 +731,20 @@ function Find-CompanionDx12EngineDirs([string]$PickedDir) {
         if ($norm.Equals($PickedDir, [System.StringComparison]::OrdinalIgnoreCase)) { return }
         if ($norm.Equals($RepoRoot, [System.StringComparison]::OrdinalIgnoreCase)) { return }
         if ($seen.Contains($norm)) { return }
-        $dxExes = @(Get-ChildItem -LiteralPath $norm -Filter "*.exe" -File -ErrorAction SilentlyContinue |
+        $candExes = @(Get-ChildItem -LiteralPath $norm -Filter "*.exe" -File -ErrorAction SilentlyContinue |
             Where-Object {
                 ($_.Name -notmatch '^(menyoo-preview|unins|setup|vc_redist|dxsetup|crashpad|updater|elevat|helper)') -and
                 ($_.Name -notmatch '(?i)(launcher|launcher-setup|setup)\.exe$')
             } |
             Sort-Object LastWriteTime -Descending |
-            Select-Object -First 8 |
-            Where-Object { Test-ExeImportsDx12 $_.FullName })
+            Select-Object -First 8)
+        $dxExes = @($candExes | Where-Object { Test-ExeImportsDx12 $_.FullName })
+        if ($dxExes.Count -eq 0 -and $candExes.Count -gt 0) {
+            if ((Test-Path -LiteralPath (Join-Path $norm "D3D12\D3D12Core.dll") -PathType Leaf) -or
+                (Test-Path -LiteralPath (Join-Path $norm "D3D12Core.dll") -PathType Leaf)) {
+                $dxExes = $candExes
+            }
+        }
         if ($dxExes.Count -gt 0) {
             [void]$seen.Add($norm)
             $shown = @($dxExes | Select-Object -First 3 | ForEach-Object { $_.Name })
@@ -753,25 +759,31 @@ function Find-CompanionDx12EngineDirs([string]$PickedDir) {
     $scanRootForEngine = {
         param([string]$Root)
         if (-not $Root -or (-not (Test-Path -LiteralPath $Root -PathType Container))) { return }
-        foreach ($sub in @("", "bin", "bin\x64", "engine", "Binaries\Win64", "app", "runtime", "probes", "target\release", "target\diagfast", "target\diag")) {
+        foreach ($sub in @("", "bins", "bins\x64", "bin", "bin\x64", "engine", "Binaries\Win64", "app", "runtime", "probes")) {
             $d = if ($sub) { Join-Path $Root $sub } else { $Root }
             & $checkDir $d
         }
-        foreach ($verContainer in @("builds", "versions", "runtime")) {
+        foreach ($verContainer in @("bins", "builds", "versions", "runtime")) {
             $vcDir = Join-Path $Root $verContainer
             if (Test-Path -LiteralPath $vcDir -PathType Container) {
                 foreach ($verSub in @(Get-ChildItem -LiteralPath $vcDir -Directory -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 8)) {
                     & $checkDir $verSub.FullName
+                    & $checkDir (Join-Path $verSub.FullName "bins")
                     & $checkDir (Join-Path $verSub.FullName "bin")
                 }
             }
         }
-        $targetDir = Join-Path $Root "target"
-        if (Test-Path -LiteralPath $targetDir -PathType Container) {
-            foreach ($proj in @(Get-ChildItem -LiteralPath $targetDir -Directory -ErrorAction SilentlyContinue)) {
-                & $checkDir $proj.FullName
-                foreach ($prof in @("release", "diagfast", "diag", "debug")) {
-                    & $checkDir (Join-Path $proj.FullName $prof)
+        if ($found.Count -eq 0) {
+            foreach ($sub in @("target\release", "target\diagfast", "target\diag")) {
+                & $checkDir (Join-Path $Root $sub)
+            }
+            $targetDir = Join-Path $Root "target"
+            if (Test-Path -LiteralPath $targetDir -PathType Container) {
+                foreach ($proj in @(Get-ChildItem -LiteralPath $targetDir -Directory -ErrorAction SilentlyContinue)) {
+                    & $checkDir $proj.FullName
+                    foreach ($prof in @("release", "diagfast", "diag", "debug")) {
+                        & $checkDir (Join-Path $proj.FullName $prof)
+                    }
                 }
             }
         }
@@ -787,11 +799,11 @@ function Find-CompanionDx12EngineDirs([string]$PickedDir) {
         }
     }
 
-    # 1. Check standard nested engine/build subfolders inside the picked directory (e.g. .\bin\*.exe).
+    # 1. Check standard nested engine/build subfolders inside the picked directory (e.g. .\bins\*.exe, .\bin\*.exe).
     & $scanRootForEngine $PickedDir
 
     # 1b. If user picked a parent folder one level higher (e.g. Downloads\ or Games\), scan recently modified
-    #     subfolders + their \bin and \engine directories (sorted newest-first so newly unpacked runners match fast!).
+    #     subfolders + their \bins, \bin, and \engine directories (sorted newest-first so newly unpacked runners match fast!).
     if ($found.Count -eq 0) {
         $childDirs = @(Get-ChildItem -LiteralPath $PickedDir -Directory -ErrorAction SilentlyContinue |
             Where-Object { $_.Name -notmatch '^(\.|menyooStuff|cache|logs|data|saves|screenshots|__pycache__|node_modules|Windows|Program Files)' } |
@@ -799,7 +811,7 @@ function Find-CompanionDx12EngineDirs([string]$PickedDir) {
             Select-Object -First 35)
         foreach ($cd in $childDirs) {
             & $checkDir $cd.FullName
-            foreach ($sub in @("bin", "bin\x64", "engine", "Binaries\Win64")) {
+            foreach ($sub in @("bins", "bins\x64", "bin", "bin\x64", "engine", "Binaries\Win64")) {
                 & $checkDir (Join-Path $cd.FullName $sub)
             }
         }
@@ -1322,7 +1334,7 @@ function Find-ConflictingDxgiManager([string]$TargetDir, [string]$ActiveThirdPar
     $conflictScripts = New-Object System.Collections.ArrayList
 
     $scanDirs = @($TargetDir)
-    if ((Split-Path -Leaf $TargetDir) -ieq "bin") {
+    if ((Split-Path -Leaf $TargetDir) -match '^(?i)bins?$') {
         $parent = Split-Path -Parent $TargetDir
         if ($parent -and (Test-Path -LiteralPath $parent -PathType Container)) {
             $scanDirs += $parent
@@ -1857,6 +1869,71 @@ function Test-HasRpfFiles([string]$TargetDir) {
     return $false
 }
 
+function Test-IsCargoBuildDir([string]$Dir) {
+    if (-not $Dir -or (-not (Test-Path -LiteralPath $Dir -PathType Container))) { return $false }
+    $norm = $Dir.TrimEnd('\', '/')
+    $isSourcesTarget = ($norm -match '(?i)\\sources\\[^\\]+\\target\\(release|debug|diagfast|diag|x86_64-pc-windows-[^\\]+\\(release|debug))$')
+    if ($isSourcesTarget) { return $true }
+    $isTargetProfile = ($norm -match '(?i)\\target\\(release|debug|diagfast|diag|x86_64-pc-windows-[^\\]+\\(release|debug))$')
+    if (-not $isTargetProfile) { return $false }
+    foreach ($marker in @("deps", ".fingerprint", "build", "incremental")) {
+        if (Test-Path -LiteralPath (Join-Path $norm $marker) -PathType Container) { return $true }
+    }
+    $anc = $norm
+    for ($depth = 0; $depth -lt 4; $depth++) {
+        $anc = Split-Path -Parent $anc
+        if (-not $anc -or $anc.Length -le 3) { break }
+        if (Test-Path -LiteralPath (Join-Path $anc "Cargo.toml") -PathType Leaf) { return $true }
+    }
+    return $false
+}
+
+function Find-NonCargoRuntimeCandidates([string]$CargoDir) {
+    $seen = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::OrdinalIgnoreCase)
+    $found = New-Object System.Collections.ArrayList
+    $tryRuntimeDir = {
+        param([string]$CandDir)
+        if (-not $CandDir -or (-not (Test-Path -LiteralPath $CandDir -PathType Container))) { return }
+        try { $norm = (Resolve-Path -LiteralPath $CandDir).Path } catch { return }
+        if ($norm.Equals($RepoRoot, [System.StringComparison]::OrdinalIgnoreCase)) { return }
+        if (Test-IsCargoBuildDir $norm) { return }
+        if ($seen.Contains($norm)) { return }
+        $candExes = @(Get-ChildItem -LiteralPath $norm -Filter "*.exe" -File -ErrorAction SilentlyContinue |
+            Where-Object { ($_.Name -notmatch '^(menyoo-preview|unins|setup|vc_redist|dxsetup|crashpad|updater|elevat|helper)') -and ($_.Name -notmatch '(?i)(launcher|launcher-setup|setup)\.exe$') } |
+            Sort-Object LastWriteTime -Descending |
+            Select-Object -First 6)
+        $dxExes = @($candExes | Where-Object { Test-ExeImportsDx12 $_.FullName })
+        if ($dxExes.Count -eq 0 -and $candExes.Count -gt 0) {
+            if ((Test-Path -LiteralPath (Join-Path $norm "D3D12\D3D12Core.dll") -PathType Leaf) -or
+                (Test-Path -LiteralPath (Join-Path $norm "D3D12Core.dll") -PathType Leaf)) {
+                $dxExes = $candExes
+            }
+        }
+        if ($dxExes.Count -gt 0) {
+            [void]$seen.Add($norm)
+            $shown = @($dxExes | Select-Object -First 3 | ForEach-Object { $_.Name })
+            if ($dxExes.Count -gt 3) { $shown += "+$($dxExes.Count - 3) more" }
+            [void]$found.Add([PSCustomObject]@{ Dir = $norm; Exes = $shown })
+        }
+    }
+    $anc = $CargoDir
+    for ($depth = 0; $depth -lt 5; $depth++) {
+        $anc = Split-Path -Parent $anc
+        if (-not $anc -or $anc.Length -le 3) { break }
+        foreach ($sub in @("bins", "bins\x64", "bin", "bin\x64", "engine", "runtime")) {
+            & $tryRuntimeDir (Join-Path $anc $sub)
+        }
+        $binsSub = Join-Path $anc "bins"
+        if (Test-Path -LiteralPath $binsSub -PathType Container) {
+            foreach ($bChild in @(Get-ChildItem -LiteralPath $binsSub -Directory -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 8)) {
+                & $tryRuntimeDir $bChild.FullName
+                & $tryRuntimeDir (Join-Path $bChild.FullName "bin")
+            }
+        }
+    }
+    return @($found)
+}
+
 function Install-IntoGameFolder([string]$Dir, [bool]$AllowRedirect = $false, [string]$InstallMode = "") {
     $Dir = $Dir.Trim().Trim('"')
     if ($Dir.Length -gt 3) { $Dir = $Dir.TrimEnd('\', '/') }
@@ -1949,6 +2026,72 @@ function Install-IntoGameFolder([string]$Dir, [bool]$AllowRedirect = $false, [st
         }
     }
 
+    # Guard: warn clearly when user picks a Rust/Cargo build directory (e.g. sources\*\target\release\)
+    # instead of the launcher's actual runtime bins\ / bin\ folder (#ticket-0027).
+    if (Test-IsCargoBuildDir $Dir) {
+        $runtimeCands = @(Find-NonCargoRuntimeCandidates $Dir)
+        Write-Host ""
+        Write-Host "  ==========================================================================" -ForegroundColor Yellow
+        Write-Host "   [!] CARGO / SOURCE BUILD DIRECTORY DETECTED!" -ForegroundColor Yellow
+        Write-Host "  ==========================================================================" -ForegroundColor Yellow
+        Write-Host "   Picked folder: $Dir" -ForegroundColor White
+        Write-Host "   This looks like a Rust/Cargo compiler output cache (e.g. sources\...\target\release\)." -ForegroundColor Yellow
+        Write-Host "   Launchers usually copy the compiled runner .exe into a 'bins\' or 'bin\' folder" -ForegroundColor Yellow
+        Write-Host "   and run it from there -- installing dxgi.dll here usually will NOT load in-game" -ForegroundColor Yellow
+        Write-Host "   and can be wiped whenever the launcher rebuilds!" -ForegroundColor Yellow
+        Write-Host ""
+        if ($runtimeCands.Count -gt 0) {
+            Write-Host "   Found sibling runtime runner folder(s):" -ForegroundColor Green
+            for ($i = 0; $i -lt $runtimeCands.Count; $i++) {
+                $rc = $runtimeCands[$i]
+                Write-Host ("     [{0}] {1}  ({2})" -f ($i + 1), $rc.Dir, ($rc.Exes -join ", ")) -ForegroundColor Cyan
+            }
+            Write-Host ""
+        }
+        if ($AllowRedirect) {
+            if ($runtimeCands.Count -gt 0) {
+                Write-Host "     [B] Browse for your runner's bins\ or bin\ folder" -ForegroundColor White
+                Write-Host "     [H] Install in this Cargo build directory anyway (advanced)" -ForegroundColor DarkGray
+                Write-Host "     [Q] Cancel install" -ForegroundColor DarkGray
+                Write-Host ""
+                $cargoAns = ("$(Read-Host "  Press Enter for [1], enter [1-$($runtimeCands.Count)], [B]rowse, [H]ere, or [Q]uit")").Trim()
+                if ($cargoAns -ieq "Q") {
+                    throw "Install cancelled. Re-run Install-Menyoo.cmd and select your runner's runtime bins\ or bin\ folder (NOT sources\...\target\release\)."
+                } elseif (-not $cargoAns) {
+                    $Dir = $runtimeCands[0].Dir
+                    Write-Host "  [Redirect] Installing into runtime folder: $Dir" -ForegroundColor Green
+                } elseif (($cargoAns -match '^\d+$') -and ([int]$cargoAns -ge 1) -and ([int]$cargoAns -le $runtimeCands.Count)) {
+                    $Dir = $runtimeCands[[int]$cargoAns - 1].Dir
+                    Write-Host "  [Redirect] Installing into runtime folder: $Dir" -ForegroundColor Green
+                } elseif ($cargoAns -ieq "B") {
+                    $rePicked = Pick-FolderDialog "Select your runner's runtime bins\ or bin\ folder (NOT target\release\)"
+                    if (-not $rePicked) { $rePicked = ("$(Read-Host "  Paste your runtime bins\ or bin\ folder path")").Trim() }
+                    if (-not $rePicked) { throw "Install cancelled." }
+                    $rePicked = $rePicked.Trim().Trim('"')
+                    if ($rePicked.Length -gt 3) { $rePicked = $rePicked.TrimEnd('\', '/') }
+                    if (-not (Test-Path -LiteralPath $rePicked -PathType Container)) { throw "Folder not found: '$rePicked'" }
+                    $Dir = (Resolve-Path -LiteralPath $rePicked).Path
+                } elseif ($cargoAns -ine "H") {
+                    $Dir = $runtimeCands[0].Dir
+                    Write-Host "  [Redirect] Installing into runtime folder: $Dir" -ForegroundColor Green
+                }
+            } else {
+                $cargoAns = ("$(Read-Host "  Install into this Cargo build directory anyway? [y/N] (pick your launcher's bins\ or bin\ folder instead)")").Trim()
+                if ($cargoAns -ine "Y" -and $cargoAns -ine "YES") {
+                    throw "Install cancelled. Re-run Install-Menyoo.cmd and select your runner's runtime bins\ or bin\ folder (NOT target\release\)."
+                }
+            }
+            $hasMsGameCfg = Test-Path -LiteralPath (Join-Path $Dir "MicrosoftGame.Config")
+            $hasRpfFiles  = Test-HasRpfFiles $Dir
+            $exes = @(Get-ChildItem -LiteralPath $Dir -Filter "*.exe" -File -ErrorAction SilentlyContinue)
+            $nonWrapExes = @($exes | Where-Object { $_.Name -notmatch '(?i)(launcher|launcher-setup|setup)\.exe$' })
+            $hasD3D12Core = ((Test-Path -LiteralPath (Join-Path $Dir "D3D12\D3D12Core.dll")) -or (Test-Path -LiteralPath (Join-Path $Dir "D3D12Core.dll"))) -and ($nonWrapExes.Count -gt 0)
+            $dx12Exes = @($nonWrapExes | Where-Object { Test-ExeImportsDx12 $_.FullName })
+        } elseif ($runtimeCands.Count -gt 0) {
+            Write-Host "   Tip: Re-run with -GameDir `"$($runtimeCands[0].Dir)`" to install into your launcher's runtime folder instead." -ForegroundColor Cyan
+        }
+    }
+
     if ($dx12Exes.Count -eq 0 -and (-not $hasD3D12Core)) {
         $isD3D12Subdir = (((Split-Path -Leaf $Dir) -ieq "D3D12") -or (Test-Path -LiteralPath (Join-Path $Dir "D3D12Core.dll") -PathType Leaf)) -and ($exes.Count -eq 0)
         $companions = @(Find-CompanionDx12EngineDirs $Dir)
@@ -2011,9 +2154,11 @@ function Install-IntoGameFolder([string]$Dir, [bool]$AllowRedirect = $false, [st
         Write-Host "      dxgi.dll MUST sit in the EXACT folder as your game or runner .exe (for example, '...\bin\')." -ForegroundColor Yellow
         $nestedExes = @(Get-ChildItem -LiteralPath $Dir -Directory -ErrorAction SilentlyContinue | Select-Object -First 25 | ForEach-Object {
             Get-ChildItem -LiteralPath $_.FullName -Filter "*.exe" -File -ErrorAction SilentlyContinue
-            $binSub = Join-Path $_.FullName "bin"
-            if (Test-Path -LiteralPath $binSub -PathType Container) {
-                Get-ChildItem -LiteralPath $binSub -Filter "*.exe" -File -ErrorAction SilentlyContinue
+            foreach ($bName in @("bins", "bin")) {
+                $binSub = Join-Path $_.FullName $bName
+                if (Test-Path -LiteralPath $binSub -PathType Container) {
+                    Get-ChildItem -LiteralPath $binSub -Filter "*.exe" -File -ErrorAction SilentlyContinue
+                }
             }
         } | Select-Object -First 5)
         if ($nestedExes.Count -gt 0) {
@@ -2469,6 +2614,92 @@ function Write-MenyooProxyRelPathFile([string]$StuffDir, [string]$ProxyRelPath) 
     } catch {}
 }
 
+function Backup-MenyooUserData([string]$TargetDir, [string]$StuffDir) {
+    if (-not $TargetDir -or (-not $StuffDir) -or (-not (Test-Path -LiteralPath $StuffDir -PathType Container))) {
+        return [PSCustomObject]@{ Ok = $true; BackupDir = ""; ItemCount = 0 }
+    }
+    $userDirs  = @("Vehicles", "Outfits", "Loadouts", "Spooner", "Maps")
+    $userFiles = @("menyooConfig.ini", "Favourites.ini", "MenuFavourites.tsv", "teleports.json", "saved_outfits.json", "keybinds.ini", "startup_preset.ini")
+    $bundledScriptNames = @("README.txt", "demo_stunt_boost.ms")
+
+    $toCopyDirs = New-Object System.Collections.Generic.List[string]
+    foreach ($dName in $userDirs) {
+        $srcD = Join-Path $StuffDir $dName
+        if (Test-Path -LiteralPath $srcD -PathType Container) {
+            $realFiles = @(Get-ChildItem -LiteralPath $srcD -Recurse -File -Force -ErrorAction SilentlyContinue | Where-Object {
+                ($_.Name -notlike '.menyoo_*') -and ($_.Name -notlike '*.log')
+            })
+            if ($realFiles.Count -gt 0) { $toCopyDirs.Add($dName) }
+        }
+    }
+    $userScriptFiles = @()
+    $scriptsDir = Join-Path $StuffDir "scripts"
+    if (Test-Path -LiteralPath $scriptsDir -PathType Container) {
+        $userScriptFiles = @(Get-ChildItem -LiteralPath $scriptsDir -Recurse -File -Force -ErrorAction SilentlyContinue | Where-Object {
+            ($_.Name -notlike '.menyoo_*') -and ($_.Name -notlike '*.log') -and ($bundledScriptNames -notcontains $_.Name)
+        })
+    }
+    $toCopyFiles = New-Object System.Collections.Generic.List[string]
+    foreach ($fName in $userFiles) {
+        $srcF = Join-Path $StuffDir $fName
+        if (Test-Path -LiteralPath $srcF -PathType Leaf) { $toCopyFiles.Add($fName) }
+    }
+
+    if ($toCopyDirs.Count -eq 0 -and $toCopyFiles.Count -eq 0 -and $userScriptFiles.Count -eq 0) {
+        return [PSCustomObject]@{ Ok = $true; BackupDir = ""; ItemCount = 0 }
+    }
+
+    $stamp = (Get-Date).ToString("yyyyMMdd-HHmmss")
+    $backupDir = Join-Path $TargetDir ("Menyoo-Backup-$stamp")
+    $suffix = 0
+    while (Test-Path -LiteralPath $backupDir) {
+        $suffix++
+        $backupDir = Join-Path $TargetDir ("Menyoo-Backup-${stamp}_$suffix")
+    }
+
+    $copiedCount = 0
+    try {
+        New-Item -ItemType Directory -Path $backupDir -Force -ErrorAction Stop | Out-Null
+        foreach ($dName in $toCopyDirs) {
+            $srcRoot = (Resolve-Path -LiteralPath (Join-Path $StuffDir $dName)).Path.TrimEnd('\', '/')
+            foreach ($f in @(Get-ChildItem -LiteralPath $srcRoot -Recurse -File -Force -ErrorAction Stop | Where-Object {
+                ($_.Name -notlike '.menyoo_*') -and ($_.Name -notlike '*.log')
+            })) {
+                $rel = $f.FullName.Substring($srcRoot.Length).TrimStart('\', '/')
+                $dstFile = Join-Path (Join-Path $backupDir $dName) $rel
+                $dstPar = Split-Path -Parent $dstFile
+                if ($dstPar -and (-not (Test-Path -LiteralPath $dstPar -PathType Container))) {
+                    New-Item -ItemType Directory -Path $dstPar -Force -ErrorAction Stop | Out-Null
+                }
+                Copy-Item -LiteralPath $f.FullName -Destination $dstFile -Force -ErrorAction Stop
+                $copiedCount++
+            }
+        }
+        if ($userScriptFiles.Count -gt 0) {
+            $scrRoot = (Resolve-Path -LiteralPath $scriptsDir).Path.TrimEnd('\', '/')
+            foreach ($sf in $userScriptFiles) {
+                $rel = $sf.FullName.Substring($scrRoot.Length).TrimStart('\', '/')
+                $dstFile = Join-Path (Join-Path $backupDir "scripts") $rel
+                $dstPar = Split-Path -Parent $dstFile
+                if ($dstPar -and (-not (Test-Path -LiteralPath $dstPar -PathType Container))) {
+                    New-Item -ItemType Directory -Path $dstPar -Force -ErrorAction Stop | Out-Null
+                }
+                Copy-Item -LiteralPath $sf.FullName -Destination $dstFile -Force -ErrorAction Stop
+                $copiedCount++
+            }
+        }
+        foreach ($fName in $toCopyFiles) {
+            Copy-Item -LiteralPath (Join-Path $StuffDir $fName) -Destination (Join-Path $backupDir $fName) -Force -ErrorAction Stop
+            $copiedCount++
+        }
+        Write-Host "[Backup] Backed up $copiedCount user data file(s) to: $backupDir" -ForegroundColor Cyan
+        return [PSCustomObject]@{ Ok = $true; BackupDir = $backupDir; ItemCount = $copiedCount }
+    } catch {
+        Write-Host "[Backup] WARNING: Could not finish backing up user data ($($_.Exception.Message)) -- keeping menyooStuff intact so your saves are not lost!" -ForegroundColor Red
+        return [PSCustomObject]@{ Ok = $false; BackupDir = $backupDir; ItemCount = $copiedCount }
+    }
+}
+
 function Write-UninstallMenyooCmd([string]$DstPath) {
     if (-not $DstPath) { return }
     $cmdBody = @'
@@ -2559,7 +2790,15 @@ for %%B in ("%~dp0*.ps1.menyoo.bak") do (
         )
     )
 )
-if exist "%~dp0menyooStuff" rmdir /s /q "%~dp0menyooStuff"
+if exist "%~dp0menyooStuff" (
+    set "MENYOO_UNINST_DIR=%~dp0"
+    powershell -NoProfile -Command "$ErrorActionPreference='Stop';try{$d=$env:MENYOO_UNINST_DIR;if($d.Length -gt 3){$d=$d.TrimEnd('\','/')};$s=Join-Path $d 'menyooStuff';$dirs=@('Vehicles','Outfits','Loadouts','Spooner','Maps');$files=@('menyooConfig.ini','Favourites.ini','MenuFavourites.tsv','teleports.json','saved_outfits.json','keybinds.ini','startup_preset.ini');$skipScr=@('README.txt','demo_stunt_boost.ms');$cDirs=@($dirs|Where-Object{$p=Join-Path $s $_;(Test-Path -LiteralPath $p -PathType Container)-and(@(Get-ChildItem -LiteralPath $p -Recurse -File -Force -ErrorAction SilentlyContinue|Where-Object{$_.Name -notlike '.menyoo_*' -and $_.Name -notlike '*.log'}).Count -gt 0)});$scrDir=Join-Path $s 'scripts';$cScr=if(Test-Path -LiteralPath $scrDir -PathType Container){@(Get-ChildItem -LiteralPath $scrDir -Recurse -File -Force -ErrorAction SilentlyContinue|Where-Object{$_.Name -notlike '.menyoo_*' -and $_.Name -notlike '*.log' -and $skipScr -notcontains $_.Name})}else{@()};$cFiles=@($files|Where-Object{Test-Path -LiteralPath (Join-Path $s $_) -PathType Leaf});if($cDirs.Count -eq 0 -and $cScr.Count -eq 0 -and $cFiles.Count -eq 0){exit 0};$ts=(Get-Date).ToString('yyyyMMdd-HHmmss');$bk=Join-Path $d ('Menyoo-Backup-'+$ts);$n=0;while(Test-Path -LiteralPath $bk){$n++;$bk=Join-Path $d ('Menyoo-Backup-'+$ts+'_'+$n)};New-Item -ItemType Directory -Path $bk -Force|Out-Null;$cnt=0;foreach($dn in $cDirs){$sr=(Resolve-Path -LiteralPath (Join-Path $s $dn)).Path.TrimEnd('\','/');foreach($f in @(Get-ChildItem -LiteralPath $sr -Recurse -File -Force|Where-Object{$_.Name -notlike '.menyoo_*' -and $_.Name -notlike '*.log'})){$rel=$f.FullName.Substring($sr.Length).TrimStart('\','/');$df=Join-Path (Join-Path $bk $dn) $rel;$dp=Split-Path -Parent $df;if($dp -and -not(Test-Path -LiteralPath $dp -PathType Container)){New-Item -ItemType Directory -Path $dp -Force|Out-Null};Copy-Item -LiteralPath $f.FullName -Destination $df -Force;$cnt++}};if($cScr.Count -gt 0){$sr=(Resolve-Path -LiteralPath $scrDir).Path.TrimEnd('\','/');foreach($f in $cScr){$rel=$f.FullName.Substring($sr.Length).TrimStart('\','/');$df=Join-Path (Join-Path $bk 'scripts') $rel;$dp=Split-Path -Parent $df;if($dp -and -not(Test-Path -LiteralPath $dp -PathType Container)){New-Item -ItemType Directory -Path $dp -Force|Out-Null};Copy-Item -LiteralPath $f.FullName -Destination $df -Force;$cnt++}};foreach($fn in $cFiles){Copy-Item -LiteralPath (Join-Path $s $fn) -Destination (Join-Path $bk $fn) -Force;$cnt++};Write-Host ('[Backup] Saved '+$cnt+' user file(s) to: '+$bk);exit 0}catch{Write-Host ('[Backup] WARNING: Backup failed - keeping menyooStuff intact: '+$_.Exception.Message);exit 1}"
+    if not errorlevel 1 (
+        rmdir /s /q "%~dp0menyooStuff"
+    ) else (
+        echo Skipped removing menyooStuff because user-data backup failed.
+    )
+)
 netsh advfirewall firewall show rule name="Menyoo DX12 Co-Op UDP" >nul 2>&1
 if not errorlevel 1 (
     netsh advfirewall firewall delete rule name="Menyoo DX12 Co-Op UDP" >nul 2>&1
@@ -2616,15 +2855,16 @@ function Find-InstalledMenyooDirs {
     $scanRoot = {
         param([string]$Root)
         if (-not $Root -or (-not (Test-Path -LiteralPath $Root -PathType Container))) { return }
-        foreach ($sub in @("", "engine", "bin", "bin\x64", "Binaries\Win64", "app", "runtime", "runner", "current", "latest", "release", "target\release", "target\diagfast", "target\diag")) {
+        foreach ($sub in @("", "engine", "bins", "bins\x64", "bin", "bin\x64", "Binaries\Win64", "app", "runtime", "runner", "current", "latest", "release", "target\release", "target\diagfast", "target\diag")) {
             $d = if ($sub) { Join-Path $Root $sub } else { $Root }
             & $tryAdd $d
         }
-        foreach ($verContainer in @("builds", "versions", "runtime", "releases", "runners", "engines", "apps")) {
+        foreach ($verContainer in @("bins", "builds", "versions", "runtime", "releases", "runners", "engines", "apps")) {
             $vcDir = Join-Path $Root $verContainer
             if (Test-Path -LiteralPath $vcDir -PathType Container) {
                 foreach ($verSub in @(Get-ChildItem -LiteralPath $vcDir -Directory -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 6)) {
                     & $tryAdd $verSub.FullName
+                    & $tryAdd (Join-Path $verSub.FullName "bins")
                     & $tryAdd (Join-Path $verSub.FullName "bin")
                 }
             }
@@ -2797,9 +3037,14 @@ function Uninstall-FromGameFolder([string]$Dir, [bool]$AllowPrompt = $false) {
     }
     Restore-LauncherMenuPs1Dxgi $Dir $stuff
     if (Test-Path -LiteralPath $stuff -PathType Container) {
-        Remove-Item -LiteralPath $stuff -Recurse -Force
-        Write-Host "[Uninstall] Removed $stuff" -ForegroundColor Green
-        $removedAny = $true
+        $bkRes = Backup-MenyooUserData $Dir $stuff
+        if ($bkRes.Ok) {
+            Remove-Item -LiteralPath $stuff -Recurse -Force
+            Write-Host "[Uninstall] Removed $stuff" -ForegroundColor Green
+            $removedAny = $true
+        } else {
+            Write-Host "[Uninstall] Skipped removing $stuff because user-data backup did not complete." -ForegroundColor Yellow
+        }
     }
     if (Test-Path -LiteralPath $updater -PathType Leaf) {
         Remove-Item -LiteralPath $updater -Force
@@ -2909,8 +3154,14 @@ function Find-AutoDetectedDx12Targets {
         param([string]$Root, [int]$MaxDepth = 1)
         if (-not $Root -or (-not (Test-Path -LiteralPath $Root -PathType Container))) { return }
         & $tryCandidate $Root $false
-        foreach ($sub in @("bin", "bin\x64", "engine", "Binaries\Win64")) {
+        foreach ($sub in @("bins", "bins\x64", "bin", "bin\x64", "engine", "Binaries\Win64")) {
             & $tryCandidate (Join-Path $Root $sub) $false
+        }
+        $rootBins = Join-Path $Root "bins"
+        if (Test-Path -LiteralPath $rootBins -PathType Container) {
+            foreach ($bSub in @(Get-ChildItem -LiteralPath $rootBins -Directory -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 6)) {
+                & $tryCandidate $bSub.FullName $false
+            }
         }
         $kids = @(Get-ChildItem -LiteralPath $Root -Directory -ErrorAction SilentlyContinue |
             Where-Object { $_.Name -notmatch $skipDirRx } |
@@ -2918,17 +3169,23 @@ function Find-AutoDetectedDx12Targets {
             Select-Object -First 25)
         foreach ($k in $kids) {
             & $tryCandidate $k.FullName $false
-            foreach ($sub in @("bin", "bin\x64", "engine", "Binaries\Win64")) {
+            foreach ($sub in @("bins", "bins\x64", "bin", "bin\x64", "engine", "Binaries\Win64")) {
                 & $tryCandidate (Join-Path $k.FullName $sub) $false
+            }
+            $kBins = Join-Path $k.FullName "bins"
+            if (Test-Path -LiteralPath $kBins -PathType Container) {
+                foreach ($bSub in @(Get-ChildItem -LiteralPath $kBins -Directory -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 6)) {
+                    & $tryCandidate $bSub.FullName $false
+                }
             }
             if ($MaxDepth -ge 2) {
                 $grandKids = @(Get-ChildItem -LiteralPath $k.FullName -Directory -ErrorAction SilentlyContinue |
-                    Where-Object { $_.Name -notmatch $skipDirRx -and $_.Name -notmatch '^(bin|engine|Binaries|x64|update|data|dlcpacks|common|assets|textures|shaders|logs|cache|saves)$' } |
+                    Where-Object { $_.Name -notmatch $skipDirRx -and $_.Name -notmatch '^(bins|bin|engine|Binaries|x64|update|data|dlcpacks|common|assets|textures|shaders|logs|cache|saves|sources)$' } |
                     Sort-Object LastWriteTime -Descending |
                     Select-Object -First 10)
                 foreach ($gk in $grandKids) {
                     & $tryCandidate $gk.FullName $false
-                    foreach ($sub in @("bin", "bin\x64", "engine")) {
+                    foreach ($sub in @("bins", "bins\x64", "bin", "bin\x64", "engine")) {
                         & $tryCandidate (Join-Path $gk.FullName $sub) $false
                     }
                 }
@@ -2988,21 +3245,23 @@ function Find-AutoDetectedDx12Targets {
     $scanAppDataAppDir = {
         param([string]$AppRoot)
         if (-not $AppRoot -or (-not (Test-Path -LiteralPath $AppRoot -PathType Container))) { return }
-        foreach ($sub in @("", "bin", "bin\x64", "engine", "Binaries\Win64", "app", "runtime", "runner", "current", "latest", "release", "resources", "target\release")) {
+        foreach ($sub in @("", "bins", "bins\x64", "bin", "bin\x64", "engine", "Binaries\Win64", "app", "runtime", "runner", "current", "latest", "release", "resources")) {
             $d = if ($sub) { Join-Path $AppRoot $sub } else { $AppRoot }
             & $tryCandidate $d $false
         }
-        foreach ($verContainer in @("builds", "versions", "runtime", "releases", "runners", "engines", "apps", "resources", "data")) {
+        foreach ($verContainer in @("bins", "builds", "versions", "runtime", "releases", "runners", "engines", "apps", "resources", "data")) {
             $vcDir = Join-Path $AppRoot $verContainer
             if (Test-Path -LiteralPath $vcDir -PathType Container) {
                 foreach ($verSub in @(Get-ChildItem -LiteralPath $vcDir -Directory -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 6)) {
                     & $tryCandidate $verSub.FullName $false
+                    & $tryCandidate (Join-Path $verSub.FullName "bins") $false
                     & $tryCandidate (Join-Path $verSub.FullName "bin") $false
                 }
             }
         }
         foreach ($sqDir in @(Get-ChildItem -LiteralPath $AppRoot -Filter "app-*" -Directory -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 3)) {
             & $tryCandidate $sqDir.FullName $false
+            & $tryCandidate (Join-Path $sqDir.FullName "bins") $false
             & $tryCandidate (Join-Path $sqDir.FullName "bin") $false
         }
         foreach ($cfgName in @("config.json", "settings.json")) {
@@ -3014,6 +3273,7 @@ function Find-AutoDetectedDx12Targets {
                         $pv = $cj.$prop
                         if ($pv -is [string] -and $pv.Trim() -and (Test-Path -LiteralPath $pv.Trim() -PathType Container)) {
                             & $tryCandidate $pv.Trim() $false
+                            & $tryCandidate (Join-Path $pv.Trim() "bins") $false
                             & $tryCandidate (Join-Path $pv.Trim() "bin") $false
                         }
                     }
@@ -3594,8 +3854,8 @@ function Invoke-InteractiveInstall([string]$InstallMode = "both") {
     if (-not $picked) {
         Write-Host ""
         Write-Host "  Pick your LAUNCHER / RUNNER folder (NOT your raw game files folder!)" -ForegroundColor Cyan
-        Write-Host "  (Tip: if your runner's .exe lives inside a '\bin\' subfolder, pick that '\bin\' folder --" -ForegroundColor DarkGray
-        Write-Host "        or pick the parent folder and the installer will auto-redirect into '\bin\'!)" -ForegroundColor DarkGray
+        Write-Host "  (Tip: if your runner's .exe lives inside a '\bin\' or '\bins\' subfolder, pick that folder --" -ForegroundColor DarkGray
+        Write-Host "        or pick the parent folder and the installer will auto-redirect into '\bin\' or '\bins\'!)" -ForegroundColor DarkGray
         $picked = Pick-FolderDialog "Select your LAUNCHER / RUNNER folder (NOT your raw game files folder!)"
         if (-not $picked) {
             $picked = Read-Host "  Paste your LAUNCHER / RUNNER folder path (NOT raw game files)"

@@ -5648,6 +5648,22 @@
     "Reset Vehicle to Stock": "Сбросить авто в сток",
     "Removes applied custom parts, presets, tint & neon back to stock!": "Снимает тюнинг, пресеты, тонировку и неон, возвращая заводской вид.",
     "WARNING: Do Not Save as NPC": "ВАЖНО: Не сохраняйтесь в скине NPC",
-    "Restore Jason/Lucia before saving — saving as an NPC can break your model on reload!": "Верните Джейсона/Люсию перед сохранением, иначе модель сломается."
+    "Restore Jason/Lucia before saving — saving as an NPC can break your model on reload!": "Верните Джейсона/Люсию перед сохранением, иначе модель сломается.",
+    "Room Password / Static Code": "Пароль комнаты / Постоянный код",
+    "Reusable static room code & password (up to 24 chars; blank clears; hidden on HUD).": "Постоянный код и пароль комнаты (до 24 симв.; пусто очищает; скрыт на HUD).",
+    "Filter playable skins by gender: All, Male, or Female!": "Фильтр доступных скинов по полу: все, мужские или женские.",
+    "Bodyguard Accuracy": "Меткость телохранителей",
+    "Optional combat accuracy for all active & newly spawned Bodyguards.": "Точность стрельбы для текущих и новых телохранителей.",
+    "Bodyguard Engagement Range": "Дистанция боя телохранителей",
+    "Optional threat detection & combat engagement radius for Bodyguards.": "Радиус обнаружения угроз и вступления в бой для телохранителей.",
+    "Bodyguard Car Sidearm": "Оружие телохранителей в авто",
+    "Optional sidearm Bodyguards use inside vehicles (restores primary on foot).": "Оружие телохранителей внутри транспорта (пешком возвращается основное).",
+    "---keybinds.ini (Any Menu Action)---": "---keybinds.ini (Любое действие)---",
+    "keybinds.ini Status": "Статус keybinds.ini",
+    "Bind ANY menu button/toggle or .ms macro in menyooStuff/keybinds.ini (Ctrl+F7 reloads).": "Назначьте любую кнопку меню или макрос .ms в menyooStuff/keybinds.ini (Ctrl+F7).",
+    "Reload keybinds.ini": "Перезагрузить keybinds.ini",
+    "Hot-reloads menyooStuff/keybinds.ini immediately without restarting.": "Мгновенно перезагружает menyooStuff/keybinds.ini без перезапуска.",
+    "Create Sample keybinds.ini": "Создать шаблон keybinds.ini",
+    "Writes a commented starter menyooStuff/keybinds.ini if one does not already exist.": "Создаёт шаблон menyooStuff/keybinds.ini с комментариями, если файла ещё нет."
   }
 }

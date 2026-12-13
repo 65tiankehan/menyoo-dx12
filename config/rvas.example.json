@@ -890,6 +890,7 @@
     "task_guard_pos": "0x0",
     "set_ped_rel_group_hash": "0x0",
     "set_ped_rel_group_default": "0x0",
+    "set_ped_brawling_style": "0x0",
     "add_ped_to_player_group": "0x0",
     "get_veh_wheel_comp": "0x0",
     "veh_set_tyres_can_burst": "0x0",

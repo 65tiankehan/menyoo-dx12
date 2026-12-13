@@ -2,6 +2,27 @@
 
 All notable updates to **Menyoo DX12** (`dxgi.dll` universal DirectX 12 overlay + cleanroom trainer).
 
+## [4.1.4] - 2026-12-12
+
+### Online Co-Op Improvements
+- **Natural passenger vehicle entry:** Friends boarding your stationary or slow-moving vehicle (`< 3 m/s`, within `8 m`) now walk up and use the door-open entry animation instead of warping straight into the seat, falling back cleanly to instant warp if the car accelerates, moves away, or takes too long.
+- **Live Body & Stats sync:** Changes to character height, physique preset, fat, and muscle now sync to other players in the lobby (including resetting back to default), instead of locking everyone to the body shape you joined with.
+- **Custom Room Password / Static Lobby Code:** Added an optional `Room Password / Static Code` setting in `Online -> Session Options` so friend groups can host and rejoin using a reusable password or fixed room code instead of a new random code every session (supported by updated relays, with automatic fallback notice on older relays).
+- **PvP combat, melee & gunshot audio (`GH #101`):** Fixed friendly-fire remote gunfire skipping ped firing audio/impact events when `Friendly Fire` is ON, constrained remote melee replay to targets in front of the swinging player so punching stops playing random AI animations on distant peds, and added pain vocalization and heavy-hit stagger reactions on PvP hits.
+
+### Character, Wardrobe, Weapons & Controls
+- **Copy Nearest NPC & Saved Model / Outfit fixes (`GH #114`, `#ticket-0019`):** Fixed copying a nearby NPC still reporting Jason's hash when saving or copying hashes; Saved Outfits now remember the swapped ped model/appearance donor so reloading a saved NPC model restores that ped instead of turning the protagonist naked or glitched; persisted hair primary/secondary colors across saves; and prevented Lucia's original head from reappearing over custom NPC saves after restoring and reapplying.
+- **Standing NPC melee after Skin Swap (`GH #114`):** Swapping into a generic NPC now assigns the player relationship group and player brawling style after model refresh so standing punches and kicks connect on upright NPCs right away (not just vehicles or downed peds).
+- **Skin Changer Gender Filter (`GH #114`):** Added an `All / Male / Female` gender filter in `Skin Changer`.
+- **Custom action hotkeys in `keybinds.ini` (`GH #121`):** Expanded `keybinds.ini` to support binding arbitrary menu actions (such as `fix_and_clean`, `wipe_heat`, `heal`, `teleport_to_waypoint`, `action:<Name>`, or `label:<English Label>`) with `Create Sample keybinds.ini` and `Reload keybinds.ini` buttons under `Settings -> Controls -> Custom Keybinds`.
+- **No Recoil, Bodyguards (`GH #122`) & Strip State:** Upgraded `No Recoil` to also zero weapon camera recoil shake and reticle sway (cleanly restored when toggled OFF); added `Bodyguard Accuracy`, `Bodyguard Engagement Range`, and `Bodyguard Car Sidearm` controls in `Peds & Bodyguards`; and preserved stripped clothing state across `Wipe Heat` and cutscene endings.
+
+### Installer & Uninstaller
+- **Automatic user-data backup on uninstall:** `Uninstall-Menyoo.cmd` and `install.ps1 -Uninstall` now automatically back up your saved `Vehicles\`, `Outfits\`, `Loadouts\`, `Spooner\`, `Maps\`, custom `scripts\`, `menyooConfig.ini`, `Favourites.ini`, `teleports.json`, `saved_outfits.json`, `keybinds.ini`, and `startup_preset.ini` into a timestamped `Menyoo-Backup-YYYYMMDD-HHMMSS\` folder before removing `menyooStuff\`.
+- **Better runner folder detection:** Added `bins\` / `bins\<version>\` auto-detection across DirectX 12 runners and added a warning + 1-click redirect if you accidentally point the installer at a Cargo build output folder (`sources\*\target\release\`).
+
+---
+
 ## [4.1.3] - 2026-12-12
 
 ### Crashes & Compatibility

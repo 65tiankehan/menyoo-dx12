@@ -5648,6 +5648,22 @@
     "Reset Vehicle to Stock": "Aracı Stok Haline Sıfırla",
     "Removes applied custom parts, presets, tint & neon back to stock!": "Takılı özel parçaları, cam filmini ve neonu kaldırıp stoka döndürür.",
     "WARNING: Do Not Save as NPC": "UYARI: NPC Olarak Kaydetmeyin",
-    "Restore Jason/Lucia before saving — saving as an NPC can break your model on reload!": "Kaydetmeden önce Jason/Lucia'ya dönün; yoksa model yüklemede bozulabilir."
+    "Restore Jason/Lucia before saving — saving as an NPC can break your model on reload!": "Kaydetmeden önce Jason/Lucia'ya dönün; yoksa model yüklemede bozulabilir.",
+    "Room Password / Static Code": "Oda Şifresi / Sabit Kod",
+    "Reusable static room code & password (up to 24 chars; blank clears; hidden on HUD).": "Tekrar kullanılabilir sabit oda kodu ve şifre (en fazla 24 karakter; boş bırakmak siler).",
+    "Filter playable skins by gender: All, Male, or Female!": "Oynanabilir görünümleri cinsiyete göre filtreler: Tümü, Erkek veya Kadın.",
+    "Bodyguard Accuracy": "Koruma İsabeti",
+    "Optional combat accuracy for all active & newly spawned Bodyguards.": "Aktif ve yeni çağrılan korumalar için isteğe bağlı çatışma isabeti.",
+    "Bodyguard Engagement Range": "Koruma Çatışma Menzili",
+    "Optional threat detection & combat engagement radius for Bodyguards.": "Korumalar için isteğe bağlı tehdit algılama ve çatışma menzili.",
+    "Bodyguard Car Sidearm": "Koruma Araç Yan Silahı",
+    "Optional sidearm Bodyguards use inside vehicles (restores primary on foot).": "Korumaların araç içinde kullanacağı yan silah (yürürken ana silah döner).",
+    "---keybinds.ini (Any Menu Action)---": "---keybinds.ini (Herhangi Bir Eylem)---",
+    "keybinds.ini Status": "keybinds.ini Durumu",
+    "Bind ANY menu button/toggle or .ms macro in menyooStuff/keybinds.ini (Ctrl+F7 reloads).": "menyooStuff/keybinds.ini içinde her menü eylemini veya .ms makrosunu atayın (Ctrl+F7).",
+    "Reload keybinds.ini": "keybinds.ini Yeniden Yükle",
+    "Hot-reloads menyooStuff/keybinds.ini immediately without restarting.": "Oyunu kapatmadan menyooStuff/keybinds.ini dosyasını hemen yeniler.",
+    "Create Sample keybinds.ini": "Örnek keybinds.ini Oluştur",
+    "Writes a commented starter menyooStuff/keybinds.ini if one does not already exist.": "Henüz yoksa açıklamalı başlangıç menyooStuff/keybinds.ini dosyasını oluşturur."
   }
 }

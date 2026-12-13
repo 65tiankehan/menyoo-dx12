@@ -15,7 +15,7 @@ A modular DirectX 12 trainer, overlay, and 1:1 shared-world co-op mod menu for W
 ### Using alongside OptiScaler or another mod menu
 - Run **`Install-Menyoo.cmd`** and pick **`[1] Install as version.dll`** when prompted — it leaves your existing `dxgi.dll` (OptiScaler, ReShade, another mod menu, or multiplayer loader) untouched so both run together automatically.
 - **Never rename `dxgi.dll` to a random DLL name:** Windows checks DLL export tables, so arbitrary names will not load; always use **`version.dll`** (or **`mods\MenyooDX12.dll`** for `mods\` / ASI loaders) instead.
-- **`Update-Menyoo.cmd`** hot-swaps updates in 1 click (preserving mode & saves) and **`Uninstall-Menyoo.cmd`** removes cleanly and restores all backups.
+- **`Update-Menyoo.cmd`** hot-swaps updates in 1 click (preserving mode & saves) and **`Uninstall-Menyoo.cmd`** automatically backs up your Menyoo saves/config to **`Menyoo-Backup-*`** before removing files and restoring chained DLLs.
 
 ## Highlights
 

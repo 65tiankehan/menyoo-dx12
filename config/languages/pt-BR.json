@@ -2052,7 +2052,7 @@
     "Gamepad Pad + KB/M": "Controle + Teclado/Mouse",
     "Gangs & Hostiles": "Gangues e Hostis",
     "Gator Vision (FLIR)": "Visão Jacaré (FLIR)",
-    "Gender Filter": "Filtro de Gênero",
+    "Gender Filter": "Filtro de gênero",
     "Generates a fresh randomized license plate on your current vehicle!": "Gera uma nova placa aleatória para o seu veículo atual.",
     "Generates a fresh randomized license plate on your current/last vehicle immediately!": "Gera uma nova placa aleatória imediatamente no seu veículo atual/último!",
     "Geo-Fence Boundary Alert": "Alerta de Limite Geográfico",
@@ -5648,6 +5648,22 @@
     "Reset Vehicle to Stock": "Restaurar veículo de fábrica",
     "Removes applied custom parts, presets, tint & neon back to stock!": "Remove peças personalizadas, película e neon, voltando o carro ao original.",
     "WARNING: Do Not Save as NPC": "AVISO: Não salve como NPC",
-    "Restore Jason/Lucia before saving — saving as an NPC can break your model on reload!": "Volte para Jason/Lucia antes de salvar ou o modelo pode bugar ao carregar."
+    "Restore Jason/Lucia before saving — saving as an NPC can break your model on reload!": "Volte para Jason/Lucia antes de salvar ou o modelo pode bugar ao carregar.",
+    "Room Password / Static Code": "Senha da sala / Código fixo",
+    "Reusable static room code & password (up to 24 chars; blank clears; hidden on HUD).": "Código fixo e senha da sala (até 24 caracteres; vazio limpa; oculto no HUD).",
+    "Filter playable skins by gender: All, Male, or Female!": "Filtra skins jogáveis por gênero: Todos, Masculino ou Feminino.",
+    "Bodyguard Accuracy": "Precisão dos guarda-costas",
+    "Optional combat accuracy for all active & newly spawned Bodyguards.": "Precisão de combate opcional para guarda-costas ativos e novos.",
+    "Bodyguard Engagement Range": "Alcance de combate (guarda-costas)",
+    "Optional threat detection & combat engagement radius for Bodyguards.": "Raio opcional de detecção de ameaças e combate para guarda-costas.",
+    "Bodyguard Car Sidearm": "Arma secundária no carro",
+    "Optional sidearm Bodyguards use inside vehicles (restores primary on foot).": "Arma secundária opcional nos veículos (restaura a principal a pé).",
+    "---keybinds.ini (Any Menu Action)---": "---keybinds.ini (Qualquer ação)---",
+    "keybinds.ini Status": "Status do keybinds.ini",
+    "Bind ANY menu button/toggle or .ms macro in menyooStuff/keybinds.ini (Ctrl+F7 reloads).": "Vincule qualquer opção ou macro .ms em menyooStuff/keybinds.ini (Ctrl+F7 recarrega).",
+    "Reload keybinds.ini": "Recarregar keybinds.ini",
+    "Hot-reloads menyooStuff/keybinds.ini immediately without restarting.": "Recarrega menyooStuff/keybinds.ini na hora sem reiniciar.",
+    "Create Sample keybinds.ini": "Criar exemplo keybinds.ini",
+    "Writes a commented starter menyooStuff/keybinds.ini if one does not already exist.": "Cria um menyooStuff/keybinds.ini de exemplo comentado se ainda não existir."
   }
 }

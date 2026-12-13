@@ -5648,6 +5648,22 @@
     "Reset Vehicle to Stock": "恢复车辆为原厂状态",
     "Removes applied custom parts, presets, tint & neon back to stock!": "移除已安装的改装件、预设、车窗贴膜和霓虹灯，恢复原厂状态。",
     "WARNING: Do Not Save as NPC": "警告：请勿以 NPC 模型存档",
-    "Restore Jason/Lucia before saving — saving as an NPC can break your model on reload!": "存档前请先恢复为杰森/露西娅，否则读档后角色模型可能异常。"
+    "Restore Jason/Lucia before saving — saving as an NPC can break your model on reload!": "存档前请先恢复为杰森/露西娅，否则读档后角色模型可能异常。",
+    "Room Password / Static Code": "房间密码 / 固定代码",
+    "Reusable static room code & password (up to 24 chars; blank clears; hidden on HUD).": "可复用的固定房间代码与密码（最多 24 个字符；留空清除；HUD 上隐藏）。",
+    "Filter playable skins by gender: All, Male, or Female!": "按性别筛选可用皮肤：全部、男性或女性。",
+    "Bodyguard Accuracy": "保镖精准度",
+    "Optional combat accuracy for all active & newly spawned Bodyguards.": "所有当前及新生成保镖的可选战斗命中率。",
+    "Bodyguard Engagement Range": "保镖交战距离",
+    "Optional threat detection & combat engagement radius for Bodyguards.": "保镖的可选威胁侦测与交战半径。",
+    "Bodyguard Car Sidearm": "保镖车载副武器",
+    "Optional sidearm Bodyguards use inside vehicles (restores primary on foot).": "保镖在载具内使用的可选副武器（下车后恢复主武器）。",
+    "---keybinds.ini (Any Menu Action)---": "---keybinds.ini（任意菜单操作）---",
+    "keybinds.ini Status": "keybinds.ini 状态",
+    "Bind ANY menu button/toggle or .ms macro in menyooStuff/keybinds.ini (Ctrl+F7 reloads).": "在 menyooStuff/keybinds.ini 中绑定任意菜单操作或 .ms 宏（Ctrl+F7 重载）。",
+    "Reload keybinds.ini": "重新加载 keybinds.ini",
+    "Hot-reloads menyooStuff/keybinds.ini immediately without restarting.": "无需重启即可立即热重载 menyooStuff/keybinds.ini。",
+    "Create Sample keybinds.ini": "创建示例 keybinds.ini",
+    "Writes a commented starter menyooStuff/keybinds.ini if one does not already exist.": "若文件不存在，则创建带注释的初始 menyooStuff/keybinds.ini。"
   }
 }

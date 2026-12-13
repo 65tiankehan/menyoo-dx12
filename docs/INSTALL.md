@@ -8,12 +8,12 @@
    - **`[2]` Menyoo Online Co-Op** — Pure 1:1 Shared World Co-Op (zero trainer cheats).
    - **`[3]` Both** — Full Menyoo DX12 Trainer + Menyoo Online Co-Op together.
    - *(Optional, OFF by default)* During `[1]` or `[3]` install, you can opt into the MIT **Chaos & Fun Pack** addon (`addons\menyoo_chaos_pack.dll` -> `menyooStuff\plugins\`) for novelty superpowers, chaos guns, car fly, and Rainbomizer, or skip it to keep the Core Trainer 100% clean.
-3. Pick your launcher / runner folder containing your Windows DirectX 12 `.exe` — **NOT** your raw game files folder (`MicrosoftGame.Config` / `*.rpf`). If your runner keeps its `.exe` inside `\bin\`, the installer redirects there automatically.
+3. Pick your launcher / runner folder containing your Windows DirectX 12 `.exe` — **NOT** your raw game files folder (`MicrosoftGame.Config` / `*.rpf`) and **NOT** a Cargo source build output (`sources\*\target\release\`). If your runner keeps its `.exe` inside `\bin\` or `\bins\`, the installer redirects there automatically (and warns if a Cargo build directory is selected).
 4. Launch normally and press **`F7`** (or **`RB + D-Pad Down`** / **`R1 + D-Pad Down`** on controller).
 
 To update to a newer release anytime, double-click **`Update-Menyoo.cmd`** (in either the extracted Release folder or directly inside your DirectX 12 runner folder beside `Uninstall-Menyoo.cmd`) or choose **`[U] Check & Update`** inside `Install-Menyoo.cmd`. It fetches the official GitHub Release over TLS 1.2, verifies `dxgi.dll` and `menyooStuff\languages\en-US.json`, replaces locked/in-use `dxgi.dll` files cleanly via automatic NTFS hot-swap (even if a GUI launcher is still open — just restart your launcher/game afterward), preserves your selected install mode (`menyooStuff\install_mode.txt`), and updates in place while preserving 100% of your `menyooConfig.ini`, saved vehicles, outfits, weapon loadouts, spooner maps, plugins, scripts, custom language edits, and chained DLLs. You can switch modes anytime by re-running `Install-Menyoo.cmd` and picking `[1]`, `[2]`, or `[3]`.
 
-To uninstall, run **`Uninstall-Menyoo.cmd`**. It removes `dxgi.dll`, `Update-Menyoo.cmd`, `menyooStuff\`, and the optional **`Menyoo DX12 Co-Op UDP`** Windows Defender Firewall rule (when elevated) and restores any chained DLLs or launcher backups without touching game files or saves.
+To uninstall, run **`Uninstall-Menyoo.cmd`** (or `scripts\install.ps1 -Uninstall`). Before removing `menyooStuff\`, it automatically backs up any user data (`Vehicles\`, `Outfits\`, `Loadouts\`, `Spooner\`, `Maps\`, custom `.ms` scripts, `menyooConfig.ini`, `Favourites.ini`, `teleports.json`, `saved_outfits.json`, `keybinds.ini`, `startup_preset.ini`) to a timestamped **`Menyoo-Backup-YYYYMMDD-HHMMSS\`** folder beside your runner (skipping backup if no user data exists, and keeping `menyooStuff\` intact if backup fails). It then removes `dxgi.dll`, `Update-Menyoo.cmd`, `menyooStuff\`, and the optional **`Menyoo DX12 Co-Op UDP`** Windows Defender Firewall rule (when elevated) and restores any chained DLLs or launcher backups without touching game files or saves.
 
 ## 2. Multi-Launcher Compatibility
 
@@ -24,9 +24,9 @@ Menyoo DX12 supports three install methods from the same universal binary so it 
   - Whenever `Install-Menyoo.cmd` detects an existing third-party `dxgi.dll`, it recommends installing Menyoo as **`version.dll`** (or pass `-ProxyName version` on the CLI). `Update-Menyoo.cmd` hot-swaps `version.dll` in place, and `Uninstall-Menyoo.cmd` verifies Menyoo's binary marker before removal so non-Menyoo `version.dll` and coexisting `dxgi.dll` files are never touched.
 - **Drop-In `dxgi.dll` (via `Install-Menyoo.cmd`):**
   - Checks for prebuilt `dxgi.dll` immediately before scanning folders and auto-diagnoses 3 common setup issues: running directly inside an unextracted `.zip`, antivirus / Windows Defender quarantine (with exact 3-step Restore instructions), or downloading GitHub's `Code -> Download ZIP` source archive instead of the Release ZIP.
-  - Uses pure generic PE `d3d12.dll`/`dxgi.dll` import and Agility SDK `D3D12Core.dll` scanning across all DirectX 12 runners: skips GUI wrapper launchers (`*launcher.exe`, `*setup.exe`), detects `\bin\` subfolders, redirects out of `D3D12\` Agility SDK subfolders up to the parent runner folder, auto-discovers DirectX 12 engine builds across `Desktop`, `Downloads`, `Documents`, `Games`, `LAUNCHERS`, `%LOCALAPPDATA%` (including `%LOCALAPPDATA%\Programs\`), `%APPDATA%`, and running DX12 processes, and blocks accidental installs into raw game-data folders (`MicrosoftGame.Config` / `*.rpf`).
+  - Uses pure generic PE `d3d12.dll`/`dxgi.dll` import and Agility SDK `D3D12Core.dll` scanning across all DirectX 12 runners: skips GUI wrapper launchers (`*launcher.exe`, `*setup.exe`), detects `\bin\` and `\bins\` (including nested runtime version folders) automatically, warns and offers 1-click redirect if you pick a Cargo source build directory (`sources\*\target\release\`), redirects out of `D3D12\` Agility SDK subfolders up to the parent runner folder, auto-discovers DirectX 12 engine builds across `Desktop`, `Downloads`, `Documents`, `Games`, `LAUNCHERS`, `%LOCALAPPDATA%` (including `%LOCALAPPDATA%\Programs\`), `%APPDATA%`, and running DX12 processes, and blocks accidental installs into raw game-data folders (`MicrosoftGame.Config` / `*.rpf`).
   - Automatically configures the Windows Defender Firewall inbound rule **`Menyoo DX12 Co-Op UDP`** (UDP `7788,27016-27020`, `Private` & `Domain` profiles) when installing **`Online Co-Op`** or **`Both`** (strictly skipped in **`Trainer`** mode; gracefully no-ops with a friendly note if non-elevated and never triggers unexpected UAC popups; cleaned up on uninstall).
-  - Installs the bundled **807 Vehicle & Weapon Portrait Stat Cards** (`menyooStuff\Cards\`) automatically alongside `dxgi.dll` (enabled by default; toggleable under **Settings -> Show Item Preview PNGs**).
+  - Installs the bundled **807 real Vehicle & Weapon InfoCards** (`menyooStuff\Cards\`) automatically alongside `dxgi.dll` (enabled by default; toggleable under **Settings -> Show Item Preview PNGs**).
   - Preserves any existing `dxgi.dll` automatically:
     - **OptiScaler:** Renamed safely to **`OptiScaler.dll`** (never `dxgi_chain.dll` or `dxgi_optiscaler.dll`, which OptiScaler refuses!) so Menyoo DX12 auto-loads `OptiScaler.dll` side by side on startup — and auto-heals any legacy misnamed `dxgi_chain.dll` / `dxgi_optiscaler.dll` OptiScaler file on upgrade! `Uninstall-Menyoo.cmd` restores `OptiScaler.dll` back to `dxgi.dll`.
     - **ReShade / Camera / Ultrawide / Other Mods:** Preserved as **`dxgi_chain.dll`** and chained automatically on startup, while checking your monitor aspect ratio so dormant `ultrawide\dxgi.dll` subfolders are **never** recommended for chaining on standard `16:9` displays (`#23` — avoids map misalignment).
@@ -77,7 +77,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1 -LaunchPreview
 ├── dxgi.dll               # Drop-in proxy (or mods\MenyooDX12.dll in mods-folder mode)
 ├── dxgi_chain.dll         # Auto-created if another dxgi.dll mod was already present
 ├── Update-Menyoo.cmd      # 1-click in-place auto-updater (preserves all user data)
-├── Uninstall-Menyoo.cmd   # 1-click uninstaller (restores backups cleanly)
+├── Uninstall-Menyoo.cmd   # 1-click uninstaller (auto-backs up user data to Menyoo-Backup-*)
 └── menyooStuff/           # Also found in parent folder when loaded from mods\
     ├── version.txt        # Installed release version tag (used by Update-Menyoo.cmd)
     ├── install_mode.txt   # Installed mode: trainer, online, or both (preserved on update)
@@ -88,8 +88,8 @@ powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1 -LaunchPreview
     ├── languages/         # 8 language packs (en-US, es-ES, fr-FR, it-IT, pt-BR, ru-RU, tr-TR, zh-CN)
     ├── scripts/           # .ms macro scripts
     ├── plugins/           # Native 64-bit .dll plugins (optional menyoo_chaos_pack.dll if opted in)
-    ├── Previews/          # Bundled preview PNGs
-    ├── Cards/             # Bundled 320x512 vehicle & weapon portrait stat cards (807 cards, enabled by default)
+    ├── Previews/          # Optional custom preview PNGs
+    ├── Cards/             # Bundled 807 real vehicle & weapon InfoCards (enabled by default)
     ├── Fonts/             # Optional .ttf/.otf fonts
     ├── Sounds/            # Optional .wav overrides
     └── Captures/ Outfits/ Vehicles/ Loadouts/ Spooner/ Maps/
