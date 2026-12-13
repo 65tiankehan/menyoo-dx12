@@ -2,6 +2,22 @@
 
 All notable updates to **Menyoo DX12** (`dxgi.dll` universal DirectX 12 overlay + cleanroom trainer).
 
+## [4.2.2] - 2026-12-13
+
+### Weather, Vehicles & Physics
+- **Wet roads, standing puddles & Hurricane effects:** Fixed rain and storm weather overrides leaving roads completely dry and skipping Hurricane storm effects. Selecting rainy or storm weather now wets surfaces and builds standing puddles properly, and switching back to dry weather clears wetness cleanly.
+- **Heavy Vehicle / Increased Mass (`GH #129`):** Fixed `Heavy Vehicle / Increased Mass` (`1x`–`10x`) not changing vehicle weight on parked or active vehicles. Mass scaling now updates your current vehicle's physics weight directly without affecting traffic or other cars of the same model, and restores original weight when turned off or when exiting.
+- **Vehicle bouncing fixes (`GH #129`):** Fixed vertical bouncing and suspension hopping when `Engine Power`, `Sticky Tires`, or `Super Downforce` are active by applying smooth physics velocity instead of snapping vehicle height directly.
+- **Finer Engine Power steps (`GH #133`):** Changed `Engine Power` multiplier steps from `0.5x` down to `0.05x` so you can dial in subtle power bumps like `1.05x` or `1.15x`.
+
+### Story Mode Cash, Gym Stats & Dedicated Server
+- **Lock Wallet / Lock BuckMe / Lock Cash above vanilla caps (`GH #102`):** Fixed `Lock Wallet`, `Lock BuckMe`, and `Lock Cash` failing to restore your locked balance after spending when `Unlock Cash Caps` is off (for example after reloading a save with a high balance). Manual cash adds still respect vanilla caps unless `Unlock Cash Caps` is turned on.
+- **Gym Stats & character-switch body clipping (`GH #127`):** Fixed `Max All Gym Stats` and Gym strength/fat adjustments triggering torso scaling overrides that caused shirt clipping after switching characters, and widened default protagonist scale tolerance so Lucia's vanilla height is no longer treated as a custom height override.
+- **Dedicated server `server.toml` startup fix:** Fixed `menyoo-online-launcher.exe`'s **Host** tab writing `tags` as a TOML array that stopped `menyoo-server.exe` from starting. Both the launcher and dedicated server now accept comma-separated strings and array `tags` formats.
+- **Windows version metadata on standalone tools:** Added proper Windows file/version metadata to `menyoo-online-launcher.exe`, `menyoo-server.exe`, and `menyoo-relay.exe` to help reduce false antivirus warnings.
+
+---
+
 ## [4.2.1] - 2026-12-13
 
 ### Cash & Bank (BuckMe Checking) & Controls
