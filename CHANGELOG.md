@@ -2,6 +2,22 @@
 
 All notable updates to **Menyoo DX12** (`dxgi.dll` universal DirectX 12 overlay + cleanroom trainer).
 
+## [4.2.4] - 2026-12-13
+
+### Online Co-Op & Menyoo Online Launcher
+- **Fixed vehicles turning hot pink when entering them in Co-Op:** Stock vehicles hold an unset `#FF008F` shader tint value until a custom RGB tint is explicitly written, which caused Co-Op vehicle sync (and saved/repaired vehicle color checks) to read and broadcast neon pink instead of the car's actual paint color. Paint sync now reads the vehicle's real equipped paint swatch first, ignores the unset shader sentinel (including incoming packets from older clients), and avoids overwriting native paint swatches when a close paint swatch matches.
+- **Fixed Online Launcher version badge & runner setup:** The standalone **`Menyoo Online`** launcher now displays its real build version instead of staying stuck on `v4.2.0`, adds a **`Browse...`** button for picking your Windows DirectX 12 runner or launcher `.exe`, warns if a console PE binary is selected instead of a Windows runner, and clarifies that you can also drop `dxgi.dll` + `menyooStuff` into your runner's `bin` folder and join from **`F7 -> Online`** in-game.
+
+### Story Mode, Fitness & UI
+- **Vehicle & weapon portrait preview cards enabled by default:** Switched `show_previews = true` in the shipped default `menyooConfig.ini` so vehicle and weapon info cards show right away in the spawner without having to toggle them on first.
+- **Hunger/tiredness, `Max All Stats` muscle sync & `Restore Vanilla Body from Stats` (`GH #136`):**
+  - Updated **`Disable Hunger & Tiredness`** to also hold overfed state at baseline, reset metabolism hunger/fatigue decay timers, and keep the survival/hunger core replenished.
+  - Updated **`Max All Stats`** to include the protagonist muscle stat and refresh the Phone Fitness app without changing body weight.
+  - Added **`Restore Vanilla Body from Stats`** under **`Player -> Body & Fitness -> Body, Fat & Muscle Presets`** (localized across all 8 languages) to clear custom body sculpts, height/scale overrides, and outfit locks and rebuild your character's natural body from live weight and muscle stats.
+- **Additional mascot bodysuit wardrobe entries (`GH #124`):** Added three previously unlisted mascot bodysuit items/variants (**Spirit Purple Fursuit Suit**, **Vice Graphic Mascot Bodysuit**, and **Vice Graphic Mascot Bodysuit Alt**) to the wardrobe catalog.
+
+---
+
 ## [4.2.3] - 2026-12-13
 
 ### Online Co-Op
