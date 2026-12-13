@@ -5777,6 +5777,12 @@
     "F6 (Default)": "F6（默认）",
     "Live BuckMe Checking balance / cap (purple icon & Phone Checking)": "实时 BuckMe 活期余额 / 上限（紫色图标与手机银行）",
     "Pins Pocket Cash (refunds spending even from $0, trims pickups).": "固定随身现金（即使归零也会自动补回，拾取会恢复原值）。",
-    "Prevents BuckMe Checking from dropping on spend (earnings stay).": "防止 BuckMe 账户在消费时减少（新增收入会保留）。"
+    "Prevents BuckMe Checking from dropping on spend (earnings stay).": "防止 BuckMe 账户在消费时减少（新增收入会保留）。",
+    "Keep Protagonist on NPC Outfits": "NPC 服装保留主角身份",
+    "Applies saved NPC looks onto Lucia/Jason without losing character switching.": "将保存的 NPC 外观直接应用到露西亚/杰森身上，不丢失角色切换功能。",
+    "Free Purchases": "免费购买",
+    "Sets shop catalog prices to $0 so items cost nothing (restored when off).": "将商店目录价格设为 $0，关闭后自动恢复原价。",
+    "Disable AFK Camera": "禁用挂机镜头",
+    "Prevents the idle/AFK camera from kicking in when standing still.": "防止静止不动时自动切换到挂机/空闲镜头。"
   }
 }

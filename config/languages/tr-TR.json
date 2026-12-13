@@ -5777,6 +5777,12 @@
     "F6 (Default)": "F6 (Varsayılan)",
     "Live BuckMe Checking balance / cap (purple icon & Phone Checking)": "Canlı BuckMe Checking bakiyesi / limiti (mor simge ve telefon bankası)",
     "Pins Pocket Cash (refunds spending even from $0, trims pickups).": "Cepteki nakdi sabitler (harcamaları $0 olsa bile geri öder).",
-    "Prevents BuckMe Checking from dropping on spend (earnings stay).": "Harcamalarda BuckMe bakiyesinin düşmesini önler (kazançlar kalır)."
+    "Prevents BuckMe Checking from dropping on spend (earnings stay).": "Harcamalarda BuckMe bakiyesinin düşmesini önler (kazançlar kalır).",
+    "Keep Protagonist on NPC Outfits": "NPC Kıyafetlerinde Karakteri Koru",
+    "Applies saved NPC looks onto Lucia/Jason without losing character switching.": "Kayıtlı NPC görünümlerini karakter değişimini kaybetmeden Lucia/Jason’a uygular.",
+    "Free Purchases": "Ücretsiz Alışveriş",
+    "Sets shop catalog prices to $0 so items cost nothing (restored when off).": "Mağaza katalog fiyatlarını $0 yapar (kapatıldığında eski haline döner).",
+    "Disable AFK Camera": "AFK Kamerasını Devre Dışı Bırak",
+    "Prevents the idle/AFK camera from kicking in when standing still.": "Hareketsiz dururken boşta/AFK kamerasının devreye girmesini engeller."
   }
 }

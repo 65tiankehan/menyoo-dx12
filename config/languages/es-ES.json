@@ -5777,6 +5777,12 @@
     "F6 (Default)": "F6 (Predeterminado)",
     "Live BuckMe Checking balance / cap (purple icon & Phone Checking)": "Saldo / límite actual de BuckMe Checking (icono morado y banca móvil)",
     "Pins Pocket Cash (refunds spending even from $0, trims pickups).": "Fija el efectivo de bolsillo (reembolsa gastos incluso desde $0).",
-    "Prevents BuckMe Checking from dropping on spend (earnings stay).": "Evita que BuckMe Checking baje al gastar (conserva tus ganancias)."
+    "Prevents BuckMe Checking from dropping on spend (earnings stay).": "Evita que BuckMe Checking baje al gastar (conserva tus ganancias).",
+    "Keep Protagonist on NPC Outfits": "Mantener protagonista en conjuntos NPC",
+    "Applies saved NPC looks onto Lucia/Jason without losing character switching.": "Aplica conjuntos NPC guardados sobre Lucia/Jason sin perder el cambio de personaje.",
+    "Free Purchases": "Compras gratis",
+    "Sets shop catalog prices to $0 so items cost nothing (restored when off).": "Pone los precios del catálogo de tiendas a $0 (se restauran al desactivar).",
+    "Disable AFK Camera": "Desactivar cámara AFK",
+    "Prevents the idle/AFK camera from kicking in when standing still.": "Evita que se active la cámara inactiva/AFK al quedarte quieto."
   }
 }

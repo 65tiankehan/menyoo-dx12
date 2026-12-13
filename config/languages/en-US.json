@@ -5778,6 +5778,12 @@
     "F6 (Default)": "F6 (Default)",
     "Live BuckMe Checking balance / cap (purple icon & Phone Checking)": "Live BuckMe Checking balance / cap (purple icon & Phone Checking)",
     "Pins Pocket Cash (refunds spending even from $0, trims pickups).": "Pins Pocket Cash (refunds spending even from $0, trims pickups).",
-    "Prevents BuckMe Checking from dropping on spend (earnings stay).": "Prevents BuckMe Checking from dropping on spend (earnings stay)."
+    "Prevents BuckMe Checking from dropping on spend (earnings stay).": "Prevents BuckMe Checking from dropping on spend (earnings stay).",
+    "Keep Protagonist on NPC Outfits": "Keep Protagonist on NPC Outfits",
+    "Applies saved NPC looks onto Lucia/Jason without losing character switching.": "Applies saved NPC looks onto Lucia/Jason without losing character switching.",
+    "Free Purchases": "Free Purchases",
+    "Sets shop catalog prices to $0 so items cost nothing (restored when off).": "Sets shop catalog prices to $0 so items cost nothing (restored when off).",
+    "Disable AFK Camera": "Disable AFK Camera",
+    "Prevents the idle/AFK camera from kicking in when standing still.": "Prevents the idle/AFK camera from kicking in when standing still."
   }
 }

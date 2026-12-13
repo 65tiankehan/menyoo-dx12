@@ -2,6 +2,19 @@
 
 All notable updates to **Menyoo DX12** (`dxgi.dll` universal DirectX 12 overlay + cleanroom trainer).
 
+## [4.2.3] - 2026-12-13
+
+### Online Co-Op
+- **Fixed vehicles exploding within 100 m in Co-Op:** Fixed a vehicle-damage sync bug where healthy nearby traffic cars could be falsely marked as wrecked inside the 100 m world-sync bubble and detonated on sync. Vehicle wreck detection now reads the game's wrecked flag properly and never triggers explosions on first sight or spawn.
+
+### Story Mode, Outfits & Camera
+- **Saved custom NPC outfits & protagonist switching:** Added **`Keep Protagonist on NPC Outfits`** (on by default under **`Player -> Outfits -> Saved Outfits`**). Loading a saved custom NPC outfit onto Jason or Lucia now wears that character's look and custom clothes/hair while keeping your Story Mode protagonist active so Jason/Lucia switching keeps working. Turning it off performs a full model swap and waits for the new model to settle so your saved clothes apply on the first click instead of being overwritten by the default outfit. Also fixed Wear Appearance saved outfits dropping customized items on reload, and prevented empty tag maps from making characters invisible.
+- **Free Purchases (`GH #102`):** Added a **`Free Purchases`** toggle under **`Player -> Cash & Bank`** that sets shop item prices to `$0` while enabled and restores all original prices when turned off or unloaded.
+- **Disable AFK Camera (`GH #134`):** Added a **`Disable AFK Camera`** toggle under **`Camera -> Camera & Visuals`** and **`World -> Visual Filters`** to prevent the idle cinematic camera from kicking in while standing still.
+- **Windows version metadata on `menyoo-preview.exe`:** Added proper Windows file/version metadata to `menyoo-preview.exe` so every executable and DLL in both release packages carries matching version info.
+
+---
+
 ## [4.2.2] - 2026-12-13
 
 ### Weather, Vehicles & Physics

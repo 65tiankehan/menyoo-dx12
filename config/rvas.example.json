@@ -45,6 +45,7 @@
     "item_info_base": "0x0",
     "inv_item_db": "0x0",
     "inv_catalog_db": "0x0",
+    "inv_catalog_price_db": "0x0",
     "loadout_table_ptr": "0x0",
     "loadout_table_count": "0x0",
     "inv_add_item_req_vtable": "0x0",

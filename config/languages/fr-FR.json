@@ -5777,6 +5777,12 @@
     "F6 (Default)": "F6 (Par défaut)",
     "Live BuckMe Checking balance / cap (purple icon & Phone Checking)": "Solde / plafond BuckMe Checking en direct (icône violette et téléphone)",
     "Pins Pocket Cash (refunds spending even from $0, trims pickups).": "Fixe les espèces de poche (rembourse les dépenses même depuis 0 $).",
-    "Prevents BuckMe Checking from dropping on spend (earnings stay).": "Empêche BuckMe Checking de baisser lors des achats (gains conservés)."
+    "Prevents BuckMe Checking from dropping on spend (earnings stay).": "Empêche BuckMe Checking de baisser lors des achats (gains conservés).",
+    "Keep Protagonist on NPC Outfits": "Garder le protagoniste (tenues PNJ)",
+    "Applies saved NPC looks onto Lucia/Jason without losing character switching.": "Applique les tenues PNJ sauvegardées sur Lucia/Jason sans perdre le changement de perso.",
+    "Free Purchases": "Achats gratuits",
+    "Sets shop catalog prices to $0 so items cost nothing (restored when off).": "Met les prix du catalogue des boutiques à 0 $ (restaurés une fois désactivé).",
+    "Disable AFK Camera": "Désactiver la caméra AFK",
+    "Prevents the idle/AFK camera from kicking in when standing still.": "Empêche la caméra inactive/AFK de se déclencher à l’arrêt."
   }
 }
