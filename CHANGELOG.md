@@ -2,6 +2,44 @@
 
 All notable updates to **Menyoo DX12** (`dxgi.dll` universal DirectX 12 overlay + cleanroom trainer).
 
+## [4.2.6] - 2026-12-13
+
+### Official South America Relay
+- **New São Paulo (SA-East) official relay (`152.67.61.235:27019`):** Added a third official public relay in São Paulo alongside US-West (San Jose) and EU-Central (Frankfurt). **`Auto (Best Ping)`**, **`Public & LAN Lobbies`**, **`menyoo-online-launcher.exe`**, and dedicated servers now query all three regions automatically and route cross-region room codes between them.
+
+### Online Co-Op — Movement, Weapons & PvP
+- **Grounded remote player movement, aiming & weapon sync:**
+  - Fixed subtle floating and micro-spasm while remote players stand or turn, and replaced frozen sliding with natural footstep catch-up and planted stops.
+  - Fixed crouch sliding, missing jump animations, sprint A-pose/jitter, and characters walking in place after stopping, plus smoother climbing onto car roofs and ledges.
+  - Fixed on-foot and drive-by aiming and shooting animations, added retries when a remote player's equipped weapon fails to appear on the first try, and fixed remote weapon flashlights rendering an oversized opaque beam cone.
+- **PvP combat & melee (`GH #101`):**
+  - Fixed a Host/Client Friendly Fire mismatch and cleared friendly-fire damage blocks when **Friendly Fire** is turned on so shots and melee hits register reliably between players.
+  - Lowered the hit-reaction stagger threshold for punches and light weapons, and replaced erratic melee AI animations on remote characters. *(If you still run into weapon hits or melee desync in a live lobby, please report the weapon and setup on `#101` or `#bugs`.)*
+
+### Online Co-Op — Story Missions, Party Modes & World Sync
+- **Story Co-Op & Missions:**
+  - Fixed live mission objective blips and the gold compass marker on Guests, and kept mission enemies and vehicles syncing cleanly over relays and even when **`Empty World`** is enabled.
+  - Fixed Guest cutscene loading, added **`Vote Skip Cutscene`** in the Online menu, paused world/teleport updates safely during cutscenes, synced mission launches and aborts, cleaned up leftover blips/cutscenes on Host Migration, and allowed teammate explosives to damage mission targets when Friendly Fire is off.
+- **Party Modes:**
+  - **Street Race:** Fixed finish-line detection on elevated roads and bridges, added the cyan finish compass marker, and fixed finished standings display.
+  - **Infected Tag:** Added a short cooldown after receiving `[IT]` to stop instant tag-back loops, plus automatic `[IT]` handoff on disconnect.
+  - **Chaos Together & Shared Stunt Maps:** Temporary Chaos effects now auto-revert when stopped or leaving a session, and shared stunt props now preserve their full 3D rotation.
+- **Vehicles, traffic & NPCs:**
+  - Fixed passenger car duplication when the Host exits a shared vehicle, smoothed high-speed passenger and motorcycle sync, fixed close-range synced cars turning invisible and nearby traffic popping in and out while driving, removed phantom explosion audio on first vehicle entry, and improved synced NPC outfits and walking transitions.
+
+### Lobbies, Dedicated Servers & Menyoo Online Launcher
+- **Lobbies, chat, menu & safety:**
+  - Fixed **`Join by Password`** for private passworded rooms (while keeping unique room codes, automatic password prompts, and `CODE:PASSWORD` support for public locked rooms), and started **`Join by Code`** empty instead of overwriting input with unrelated clipboard text.
+  - Fixed live chat message ordering (oldest at top, newest at bottom), ensured kick/ban/disconnect notifications show even after dropping back to offline, restored the Host's previous single-player traffic and ped density after leaving **`Empty World`**, and exposed **`Session Mode`**, **`Ride with Friend`**, and **`Board Vehicle`** actions in the Online menu.
+  - Added an **`Accept Host Summons`** toggle under **`Online -> Session Options`** with a summon safety guard (rejecting bad ocean/sky coordinates) and blocked spoofed client events and non-host summons.
+- **Dedicated servers (`menyoo-server`):**
+  - Fixed solo server status showing `CONNECTED` instead of `CONNECTING...` and expanded the session pill and `[Z]` player list up to 64 players.
+  - Added automatic world-sync authority handoff when players join or leave, fixed duplicate state-packet flooding in larger lobbies, fixed kick/ban auto-rejoin loops with a reconnect cooldown, and added server operator roles (`admins` in `server.toml` and `op` / `deop` console commands).
+- **Menyoo Online Launcher (`menyoo-online-launcher.exe`):**
+  - Fixed **`Join Running Game (No New Window)`** failing when `dxgi.dll`/`version.dll` is already loaded by the running game, applied saved **`Characters`** model hashes automatically on join, enabled **`Direct Connect`** for both dedicated servers and LAN/VPN hosts (plus cross-region room codes and inline password entry for saved Favorites), and fixed **`Write server.toml`** to save beside the server executable with `public`, `friendly_fire`, `fair_play_no_godmode`, and `admins` fields.
+
+---
+
 ## [4.2.5] - 2026-12-13
 
 ### Online Co-Op & PvP

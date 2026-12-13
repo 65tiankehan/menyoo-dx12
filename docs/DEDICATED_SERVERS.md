@@ -68,7 +68,9 @@ max_players = 32
 # Leave empty for an open public server, or set a password for private/whitelisted access
 password = ""
 # Master relays for Server Browser & in-game Public Lobbies (leave empty [] to unlist)
-master_relays = ["147.224.15.4:27019", "130.61.47.123:27019"]
+master_relays = ["147.224.15.4:27019", "130.61.47.123:27019", "152.67.61.235:27019"]
+# Optional: server admins (matches persistent player_uid or case-insensitive display name; also editable via `op` / `deop`)
+admins = []
 db_path = "data/menyoo_server.db"
 resources_dir = "resources"
 autosave_secs = 60
@@ -83,7 +85,8 @@ autosave_secs = 60
 | `public_addr` | *(unset)* | Explicit `IP:Port` advertised to master relays when behind NAT/reverse proxy. |
 | `max_players` | `32` | Maximum concurrent players (`2..=64`). |
 | `password` | `""` | Optional lobby password; password-protected servers show a `[PW]` badge and prompt before joining. |
-| `master_relays` | US-West + EU-Central | Master list relays pinged every ~12 seconds. Set `[]` for an unlisted direct-IP server. |
+| `master_relays` | US-West + EU-Central + SA-East | Official relays (**US-West San Jose `147.224.15.4:27019`**, **EU-Central Frankfurt `130.61.47.123:27019`**, **South America São Paulo `152.67.61.235:27019`**) pinged every ~12 seconds. Set `[]` for an unlisted direct-IP server. |
+| `admins` | `[]` | List of server admin `player_uid`s or case-insensitive display names granted operator permissions on join (also toggleable live via `op` / `deop`). |
 | `db_path` | `"data/menyoo_server.db"` | Path to the embedded SQLite database file (WAL mode enabled automatically). |
 | `resources_dir` | `"resources"` | Directory containing Lua 5.4 resource folders (`<name>/resource.toml` + `server.lua`). |
 | `autosave_secs` | `60` | Periodic SQLite autosave interval for online player positions and stats. |
@@ -116,6 +119,8 @@ When running `menyoo-server` in a terminal or inside the Desktop Launcher **`Hos
 | `say <message>` | Broadcasts a server announcement to every connected player's chat feed. |
 | `kick <peer_id> [reason]` | Disconnects a connected player immediately. |
 | `ban <player_uid> [reason]` | Marks a player banned in SQLite and kicks them if currently online. |
+| `op <player_uid\|peer_id>` | Grants server operator permissions to a player by persistent UID or connected `peer_id`. |
+| `deop <player_uid\|peer_id>` | Revokes server operator permissions from a player by persistent UID or connected `peer_id`. |
 | `reload` | Reloads all Lua 5.4 resources from `resources_dir` live without restarting the server. |
 | `stop` | Flushes all online profiles to SQLite and shuts down cleanly. |
 

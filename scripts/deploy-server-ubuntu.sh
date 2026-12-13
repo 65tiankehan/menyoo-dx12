@@ -32,7 +32,7 @@ BIND_V4="0.0.0.0"
 PUBLIC_ADDR=""
 MAX_PLAYERS="32"
 PASSWORD=""
-MASTER_RELAYS="147.224.15.4:27019,130.61.47.123:27019"
+MASTER_RELAYS="147.224.15.4:27019,130.61.47.123:27019,152.67.61.235:27019"
 AUTOSAVE_SECS="60"
 INSTALL_ROOT="/opt/menyoo-server"
 REPO_URL="https://github.com/joeplenty/menyoo-dx12.git"
@@ -77,7 +77,7 @@ Options:
   --max-players <2-64>        Player cap (default: 32, max: 64)
   --password <secret>         Optional lobby password (default: none / open)
   --master-relays <csv>       Comma-separated master relay host:port list (empty to unlist)
-                              (default: 147.224.15.4:27019,130.61.47.123:27019)
+                              (default: 147.224.15.4:27019,130.61.47.123:27019,152.67.61.235:27019)
   --autosave-secs <S>         SQLite player autosave interval in seconds (default: 60)
   --install-dir <path>        Server data/config root (default: /opt/menyoo-server)
   --binary <path>             Install a local precompiled Linux ELF binary directly
