@@ -5768,6 +5768,16 @@
     "Police wanted stars stay hollow white (unidentified).": "Le stelle di ricerca restano bianche vuote (non identificato).",
     "Restored normal police & witness identification.": "Identificazione normale di polizia e testimoni ripristinata.",
     "Transfers donor head, hair & skin tone so safehouse wardrobes still work!": "Trasferisce testa, capelli e carnagione mantenendo attivi gli armadi dei rifugi!",
-    "Choose donor MetaPed outfit variant (0..31; auto-applies live on Left/Right)!": "Scegli variante abito MetaPed (0..31; si applica live con Sinistra/Destra)!"
+    "Choose donor MetaPed outfit variant (0..31; auto-applies live on Left/Right)!": "Scegli variante abito MetaPed (0..31; si applica live con Sinistra/Destra)!",
+    "Checking (BuckMe)": "Conto corrente (BuckMe)",
+    "Lock Wallet (Pocket Cash)": "Blocca portafoglio (Contanti)",
+    "Lock BuckMe (Checking)": "Blocca BuckMe (Corrente)",
+    "Waypoint Hotkey": "Tasto punto sulla mappa",
+    "Keyboard shortcut for Teleport to Waypoint (default F6; set to None to disable!).": "Scorciatoia per teletrasportarti al punto mappa (F6 predefinito; imposta None per disattivare).",
+    "None (Disabled)": "Nessuno (Disattivato)",
+    "F6 (Default)": "F6 (Predefinito)",
+    "Live BuckMe Checking balance / cap (purple icon & Phone Checking)": "Saldo / limite BuckMe Checking live (icona viola e banca telefonica)",
+    "Pins Pocket Cash (refunds spending even from $0, trims pickups).": "Fissa i contanti in tasca (rimborsa le spese anche da $0).",
+    "Prevents BuckMe Checking from dropping on spend (earnings stay).": "Impedisce a BuckMe Checking di scendere quando spendi (i guadagni restano)."
   }
 }

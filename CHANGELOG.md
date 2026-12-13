@@ -2,6 +2,15 @@
 
 All notable updates to **Menyoo DX12** (`dxgi.dll` universal DirectX 12 overlay + cleanroom trainer).
 
+## [4.2.1] - 2026-12-13
+
+### Cash & Bank (BuckMe Checking) & Controls
+- **BuckMe Checking cash-add fallback (`GH #89`, `#102`):** Improved Story Mode cash adds so that if the game's normal slot-based bank deposit silently drops on an existing BuckMe Checking balance, Menyoo now checks whether the balance actually changed and falls back to targeting your active Checking stack directly and refreshing the Phone Banking display. Expanded cash-add diagnostics in `menyoo_proxy.log` so any remaining save-specific BuckMe issues can be traced quickly — please test on affected saves and report back with your log if BuckMe Checking adds still do not register.
+- **Separate `Lock Wallet (Pocket Cash)` & `Lock BuckMe (Checking)` toggles:** Added dedicated `Lock Wallet (Pocket Cash)` (keeps pocket cash pinned and restores it even if your wallet drops to `$0`) and `Lock BuckMe (Checking)` (restores BuckMe Checking within a second after spending while letting earnings and `Add BuckMe` raise the locked balance) toggles under **`Player -> Cash & Bank`**.
+- **Configurable / Disableable Waypoint Hotkey (`F6`):** Added a **`Waypoint Hotkey`** option under **`Settings -> Controls`** (`waypoint_key` in `menyooConfig.ini`, default `F6`) so you can rebind Teleport to Waypoint or set it to **`None (Disabled)`**.
+
+---
+
 ## [4.2.0] - 2026-12-13
 
 ### Menyoo Online Dedicated Servers & Server Browser Launcher

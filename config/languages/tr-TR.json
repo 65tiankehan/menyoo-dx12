@@ -5767,6 +5767,16 @@
     "Police wanted stars stay hollow white (unidentified).": "Polis aranma yıldızları boş beyaz (tanınmamış) kalır.",
     "Restored normal police & witness identification.": "Normal polis ve tanık tanıma sistemi geri yüklendi.",
     "Transfers donor head, hair & skin tone so safehouse wardrobes still work!": "Güvenli ev dolaplarının çalışması için kafa, saç ve ten rengini aktarır!",
-    "Choose donor MetaPed outfit variant (0..31; auto-applies live on Left/Right)!": "MetaPed kıyafet varyantı seçin (0..31; Sol/Sağ ile anında uygulanır)!"
+    "Choose donor MetaPed outfit variant (0..31; auto-applies live on Left/Right)!": "MetaPed kıyafet varyantı seçin (0..31; Sol/Sağ ile anında uygulanır)!",
+    "Checking (BuckMe)": "Vadesiz Hesap (BuckMe)",
+    "Lock Wallet (Pocket Cash)": "Cüzdanı Kilitle (Nakit)",
+    "Lock BuckMe (Checking)": "BuckMe Kilitle (Vadesiz)",
+    "Waypoint Hotkey": "İşaretçi Kısayol Tuşu",
+    "Keyboard shortcut for Teleport to Waypoint (default F6; set to None to disable!).": "İşaretçiye ışınlanma kısayolu (varsayılan F6; kapatmak için None seçin).",
+    "None (Disabled)": "Yok (Devre Dışı)",
+    "F6 (Default)": "F6 (Varsayılan)",
+    "Live BuckMe Checking balance / cap (purple icon & Phone Checking)": "Canlı BuckMe Checking bakiyesi / limiti (mor simge ve telefon bankası)",
+    "Pins Pocket Cash (refunds spending even from $0, trims pickups).": "Cepteki nakdi sabitler (harcamaları $0 olsa bile geri öder).",
+    "Prevents BuckMe Checking from dropping on spend (earnings stay).": "Harcamalarda BuckMe bakiyesinin düşmesini önler (kazançlar kalır)."
   }
 }

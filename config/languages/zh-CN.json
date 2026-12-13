@@ -5767,6 +5767,16 @@
     "Police wanted stars stay hollow white (unidentified).": "通缉星保持为空心白色（未识别状态）。",
     "Restored normal police & witness identification.": "已恢复正常的警察与目击者识别机制。",
     "Transfers donor head, hair & skin tone so safehouse wardrobes still work!": "仅套用目标角色的头部、发型与肤色，保留安全屋衣柜功能！",
-    "Choose donor MetaPed outfit variant (0..31; auto-applies live on Left/Right)!": "选择目标 MetaPed 服装变体（0..31；按左右键实时生效）！"
+    "Choose donor MetaPed outfit variant (0..31; auto-applies live on Left/Right)!": "选择目标 MetaPed 服装变体（0..31；按左右键实时生效）！",
+    "Checking (BuckMe)": "活期账户 (BuckMe)",
+    "Lock Wallet (Pocket Cash)": "锁定钱包（现金）",
+    "Lock BuckMe (Checking)": "锁定 BuckMe（活期）",
+    "Waypoint Hotkey": "导航点传送快捷键",
+    "Keyboard shortcut for Teleport to Waypoint (default F6; set to None to disable!).": "传送至导航点的快捷键（默认 F6；设为 None 可禁用）。",
+    "None (Disabled)": "无（禁用）",
+    "F6 (Default)": "F6（默认）",
+    "Live BuckMe Checking balance / cap (purple icon & Phone Checking)": "实时 BuckMe 活期余额 / 上限（紫色图标与手机银行）",
+    "Pins Pocket Cash (refunds spending even from $0, trims pickups).": "固定随身现金（即使归零也会自动补回，拾取会恢复原值）。",
+    "Prevents BuckMe Checking from dropping on spend (earnings stay).": "防止 BuckMe 账户在消费时减少（新增收入会保留）。"
   }
 }

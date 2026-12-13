@@ -5767,6 +5767,16 @@
     "Police wanted stars stay hollow white (unidentified).": "Звёзды розыска остаются полыми белыми (личность не раскрыта).",
     "Restored normal police & witness identification.": "Восстановлено обычное опознание полицией и свидетелями.",
     "Transfers donor head, hair & skin tone so safehouse wardrobes still work!": "Переносит голову, причёску и тон кожи — шкафы в убежищах продолжают работать!",
-    "Choose donor MetaPed outfit variant (0..31; auto-applies live on Left/Right)!": "Выбор варианта образа MetaPed (0..31; применяется сразу Влево/Вправо)!"
+    "Choose donor MetaPed outfit variant (0..31; auto-applies live on Left/Right)!": "Выбор варианта образа MetaPed (0..31; применяется сразу Влево/Вправо)!",
+    "Checking (BuckMe)": "Текущий счёт (BuckMe)",
+    "Lock Wallet (Pocket Cash)": "Заблокировать кошелёк (Наличные)",
+    "Lock BuckMe (Checking)": "Заблокировать BuckMe (Счёт)",
+    "Waypoint Hotkey": "Клавиша телепорта к метке",
+    "Keyboard shortcut for Teleport to Waypoint (default F6; set to None to disable!).": "Горячая клавиша телепорта к метке (по умолчанию F6; выберите None для отключения).",
+    "None (Disabled)": "Нет (Отключено)",
+    "F6 (Default)": "F6 (По умолчанию)",
+    "Live BuckMe Checking balance / cap (purple icon & Phone Checking)": "Текущий баланс / лимит BuckMe Checking (фиолетовый значок и телефон)",
+    "Pins Pocket Cash (refunds spending even from $0, trims pickups).": "Фиксирует наличные в кармане (возвращает траты даже с $0).",
+    "Prevents BuckMe Checking from dropping on spend (earnings stay).": "Не даёт счёту BuckMe уменьшаться при тратах (заработок сохраняется)."
   }
 }
