@@ -1,4 +1,4 @@
-//! Cleanroom example native plugin (`hello_plugin.dll`) demonstrating `menyoo-plugin-sdk` v5.
+//! Cleanroom example native plugin (`hello_plugin.dll`) demonstrating `menyoo-plugin-sdk` v6.
 //!
 //! Build with `cargo build --release -p hello-plugin` and copy
 //! `target/release/hello_plugin.dll` into `menyooStuff/plugins/`.
@@ -201,7 +201,17 @@ fn on_init(ctx: PluginContext) -> Result<(), String> {
         );
     }
 
-    ctx.log_info("Hello Plugin v5 initialized cleanly (nested submenus, 2D HUD & SDK v5 APIs ready).");
+    // 8. SDK v6 Custom Menu Header Banner registration (optional — uncomment to brand the header):
+    //    Drops a `.png` / `.jpg` / `.jpeg` into `menyooStuff/Headers/` or passes a full path.
+    //    Menyoo automatically keeps `MENYOO DX12` visible in the footer and clears plugin headers on unload.
+    //
+    // if ctx.has_v6() {
+    //     let _ = ctx.set_custom_header_png("my_addon_banner.png");
+    //     // To restore the user's configured or default header at any time:
+    //     // ctx.clear_custom_header_png();
+    // }
+
+    ctx.log_info("Hello Plugin v6 initialized cleanly (nested submenus, 2D HUD & SDK v5/v6 APIs ready).");
     Ok(())
 }
 
@@ -224,9 +234,9 @@ fn on_shutdown(ctx: PluginContext) {
 
 define_menyoo_plugin! {
     name: "Hello Plugin",
-    version: "5.0.0",
+    version: "6.0.0",
     author: "Menyoo DX12",
-    description: "Cleanroom Rust SDK v5 demo plugin (state queries, u64 actions, capabilities JSON & 2D HUD).",
+    description: "Cleanroom Rust SDK v6 demo plugin (custom headers, state queries, u64 actions, capabilities JSON & 2D HUD).",
     init: on_init,
     tick: Some(on_tick),
     shutdown: Some(on_shutdown),

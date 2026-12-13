@@ -19,10 +19,10 @@ A modular DirectX 12 trainer, overlay, and 1:1 shared-world co-op mod menu for W
 
 ## Highlights
 
-- **Menyoo Online (1:1 Shared World & Story Co-Op):** Ultra-clean 5-row menu with 1-click zero-config hosting (Official US & EU Relays, UPnP/NAT-PMP, Global IPv6, per-NIC LAN beacons), 1:1 gunfire, explosions, mission objectives, vehicle sirens/boarding/radio, 64+64 world sync, PvP, races, and `T` chat. See [docs/MULTIPLAYER.md](docs/MULTIPLAYER.md).
+- **Menyoo Online (Shared World Co-Op & Dedicated Servers):** Standalone Desktop Server Browser Launcher (`menyoo-online-launcher.exe`), dedicated servers (`menyoo-server`) with embedded SQLite + Lua 5.4 scripting, 1-click zero-config hosting (Official US & EU Relays, UPnP/NAT-PMP, Global IPv6, LAN), 1:1 gunfire, drive-by, destruction sync, PvP, races, and inline `T` chat. See [Multiplayer](docs/MULTIPLAYER.md) · [Dedicated Servers](docs/DEDICATED_SERVERS.md).
 - **Native 4K / Ultrawide DX12 Overlay & Clean Menu:** Zero idle FPS/VRAM cost, HDR, unstretched 32:9 edge layout, top `Search` + `Favourites` navigation, live 3D hover preview, and zero AI clutter.
 - **Vehicles, Cash & Banking:** Mod-shop parts (`27,400` named items), manual transmission (cars & bikes), auto-drive, nitrous, RGB paint, neon, plus live Pocket, Checking, Phone Savings, and Safe balances.
-- **First-Person, Spooner, Plugins, Controllers & Languages:** Built-in first-person camera, 6-DOF object spooner, opt-in Chaos & Fun Pack (`addons\menyoo_chaos_pack.dll`), Rust/C/C++ SDK v5 plugins, `.ms` scripts, `keybinds.ini` (`F1–F24`), native DualSense without DS4Windows, and 8 languages.
+- **First-Person, Spooner, Plugins, Controllers & Languages:** Built-in first-person camera, 6-DOF object spooner, custom `Headers\` banners & `.ttf` fonts, opt-in Chaos & Fun Pack (`addons\menyoo_chaos_pack.dll`), Rust/C/C++ SDK v6 plugins, `.ms` scripts, `keybinds.ini` (`F1–F24`), native DualSense without DS4Windows, and 8 languages.
 
 ## Controls
 
@@ -37,7 +37,7 @@ If your launcher already uses `F7`, change `open_key` under `[settings]` in `men
 
 ## Docs & Source
 
-- Guides: [Install](docs/INSTALL.md) · [Features](docs/FEATURES.md) · [Multiplayer](docs/MULTIPLAYER.md) · [Plugin SDK](docs/PLUGIN_SDK.md) · [Relay Hosting](docs/RELAY_HOSTING.md) · [Wire Protocol](docs/MP_WIRE_PROTOCOL.md) · [Troubleshooting](docs/TROUBLESHOOTING.md) · [Addons](docs/ADDONS_AND_CUSTOMIZATION_GUIDE.md) · [Known Issues](docs/KNOWN_ISSUES.md)
+- Guides: [Install](docs/INSTALL.md) · [Features](docs/FEATURES.md) · [Multiplayer](docs/MULTIPLAYER.md) · [Dedicated Servers](docs/DEDICATED_SERVERS.md) · [Lua Scripting](docs/LUA_SCRIPTING.md) · [Plugin SDK](docs/PLUGIN_SDK.md) · [Relay Hosting](docs/RELAY_HOSTING.md) · [Wire Protocol](docs/MP_WIRE_PROTOCOL.md) · [Troubleshooting](docs/TROUBLESHOOTING.md) · [Addons](docs/ADDONS_AND_CUSTOMIZATION_GUIDE.md) · [Known Issues](docs/KNOWN_ISSUES.md)
 - Source & License: The prebuilt `dxgi.dll` core is closed-source ([LICENSE](LICENSE)); the plugin SDK ([`crates/menyoo-plugin-sdk`](crates/menyoo-plugin-sdk)), multiplayer protocol & relay (`crates/menyoo-mp-proto`, `crates/menyoo-relay`), scripts, language packs, installer, and docs are MIT open-source.
 
 Optional tips to support development: https://ko-fi.com/joetty

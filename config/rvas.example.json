@@ -616,7 +616,11 @@
     "targeting_comp_ptr_off": "0x0",
     "targeting_aimed_entity_off": "0x0",
     "cam_dir_fp_scope_off": "0x0",
-    "pi_lockon_targeting_off": "0x0"
+    "pi_lockon_targeting_off": "0x0",
+    "wanted_recog_level_off": "0x0",
+    "wanted_recognized_flag_off": "0x0",
+    "wanted_witness_count_off": "0x0",
+    "wanted_incident_recog_off": "0x0"
   },
   "hooks": {
     "main_tick_callsite": "0x0",
@@ -1626,7 +1630,9 @@
     "task_go_to_coord_while_aiming_at_coord": "0x0",
     "task_vehicle_aim_at_coord": "0x0",
     "task_vehicle_shoot_at_coord": "0x0",
-    "inv_get_linked_inv": "0x0"
+    "inv_get_linked_inv": "0x0",
+    "wanted_clear_recognition": "0x0",
+    "get_active_wanted_incident": "0x0"
   },
   "builtin_cheat_vehicles": [],
   "veh_mod_categories": {

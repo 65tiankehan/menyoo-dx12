@@ -1,6 +1,6 @@
-# Menyoo DX12 Plugin SDK v5 Reference (MIT)
+# Menyoo DX12 Plugin SDK v6 Reference (MIT)
 
-`crates/menyoo-plugin-sdk` provides a stable, append-only **C-ABI (`v5`)** and safe Rust wrapper for building native 64-bit Windows `.dll` plugins (custom submenus, 2D HUD overlays, chaos packs, and external phone/tablet/Stream Deck control bridges).
+`crates/menyoo-plugin-sdk` provides a stable, append-only **C-ABI (`v6`)** and safe Rust wrapper for building native 64-bit Windows `.dll` plugins (custom submenus, 2D HUD overlays, custom menu header banners, chaos packs, and external phone/tablet/Stream Deck control bridges).
 
 Drop any compiled 64-bit `.dll` into `menyooStuff\plugins\` and hot-reload or unload live from **`Main Menu -> Plugins`**.
 
@@ -8,13 +8,32 @@ Drop any compiled 64-bit `.dll` into `menyooStuff\plugins\` and hot-reload or un
 
 ## 1. ABI Compatibility & Negotiation
 
-- **`MENYOO_PLUGIN_API_VERSION = 5`** (`SDK_ABI_VERSION = 5`, `MENYOO_PLUGIN_API_V5_SIZE = 8 + 33 * sizeof(void*)`).
-- **100% Backward-Compatible (v1–v4 -> v5):** Every extension strictly appends callbacks after the previous version's table, and the host automatically negotiates `v5 -> v4 -> v3 -> v2 -> v1` during `menyoo_plugin_init`. Existing pre-compiled v1–v4 DLLs (including `addons\menyoo_chaos_pack.dll`) continue loading with zero recompilation.
+- **`MENYOO_PLUGIN_API_VERSION = 6`** (`SDK_ABI_VERSION = 6`, `MENYOO_PLUGIN_API_V6_SIZE = 8 + 35 * sizeof(void*)`).
+- **100% Backward-Compatible (v1–v5 -> v6):** Every extension strictly appends callbacks after the previous version's table, and the host automatically negotiates `v6 -> v5 -> v4 -> v3 -> v2 -> v1` during `menyoo_plugin_init`. Existing pre-compiled v1–v5 DLLs (including `addons\menyoo_chaos_pack.dll`) continue loading with zero recompilation.
 - **Zero-Cheats `Online Only` Enforcement:** In `Menyoo Online` (`coop-standalone`), all trainer feature queries and cheat actions strictly return `STATUS_DISABLED_IN_ONLINE_MODE (-3)`, and capability discovery reports `"mode": "online", "available_in_mode": false`.
 
 ---
 
-## 2. SDK v5 Capabilities (`ctx.has_v5()`)
+## 2. SDK v6 Capabilities (`ctx.has_v6()`)
+
+SDK v6 appends two callbacks strictly after v5's `list_trainer_capabilities` so community addons can supply a custom menu header banner programmatically (while keeping `MENYOO DX12` credited in the menu footer bar):
+
+| C-ABI Callback | Safe Rust Wrapper (`PluginContext`) | Purpose |
+| :--- | :--- | :--- |
+| `bool (*set_custom_header_png)(const char *path_utf8)` | `ctx.set_custom_header_png(path: &str) -> bool` | Loads a `.png` or `.jpg`/`.jpeg` banner image (filename inside `menyooStuff\Headers\` or an absolute path) as the active menu header. Returns `false` on hosts older than SDK v6 or if the path is invalid/missing. |
+| `void (*clear_custom_header_png)(void)` | `ctx.clear_custom_header_png()` | Clears any plugin-supplied custom header banner and restores the user's configured or default menu header. |
+
+```rust
+if ctx.has_v6() {
+    let _ = ctx.set_custom_header_png("my_community_banner.png");
+}
+// On plugin shutdown or toggle OFF:
+// ctx.clear_custom_header_png();
+```
+
+---
+
+## 3. SDK v5 Capabilities (`ctx.has_v5()`)
 
 SDK v5 appends three callbacks strictly after v4's `set_trainer_feature` and `invoke_trainer_action`:
 
@@ -37,7 +56,7 @@ SDK v5 appends three callbacks strictly after v4's `set_trainer_feature` and `in
 
 ---
 
-## 3. Rust Quick-Start (`examples/hello-plugin`)
+## 4. Rust Quick-Start (`examples/hello-plugin`)
 
 ```rust
 use menyoo_plugin_sdk::{PluginContext, STATUS_APPLIED, STATUS_QUEUED, define_menyoo_plugin};
@@ -83,9 +102,9 @@ Copy-Item target\release\hello_plugin.dll <runner-folder>\menyooStuff\plugins\
 
 ---
 
-## 4. C / C++ Integration Notes
+## 5. C / C++ Integration Notes
 
 - Export `__declspec(dllexport) int32_t menyoo_plugin_init(const MenyooPluginApi* api, MenyooPluginInfo* info)` (optional `menyoo_plugin_tick` and `menyoo_plugin_shutdown`).
-- Always check `api->api_version >= 5 && api->struct_size >= MENYOO_PLUGIN_API_V5_SIZE` before invoking the 3 v5 callbacks.
+- Always check `api->api_version >= 6 && api->struct_size >= MENYOO_PLUGIN_API_V6_SIZE` before calling v6 header callbacks, and `api->api_version >= 5 && api->struct_size >= MENYOO_PLUGIN_API_V5_SIZE` before invoking the 3 v5 callbacks.
 - For two-call JSON discovery in C: call `size_t need = api->list_trainer_capabilities(NULL, 0);`, allocate `need + 1` bytes, call `api->list_trainer_capabilities(buf, need);`, and NUL-terminate `buf[need] = '\0'`.
 - See [`examples/hello-plugin/src/lib.rs`](../examples/hello-plugin/src/lib.rs) and [`crates/menyoo-chaos-pack/src/lib.rs`](../crates/menyoo-chaos-pack/src/lib.rs) for complete working examples.

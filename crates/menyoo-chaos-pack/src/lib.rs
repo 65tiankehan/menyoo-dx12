@@ -325,6 +325,10 @@ mod tests {
     extern "C" fn m_list_caps(_buf: *mut u8, _cap: usize) -> usize {
         0
     }
+    extern "C" fn m_set_custom_header_png(_path: *const c_char) -> bool {
+        true
+    }
+    extern "C" fn m_clear_custom_header_png() {}
 
     #[test]
     fn chaos_pack_init_registers_four_categories_zero_rvas_and_clean_shutdown() {
@@ -374,6 +378,8 @@ mod tests {
             get_trainer_feature: m_get_feature,
             invoke_trainer_action_u64: m_invoke_action_u64,
             list_trainer_capabilities: m_list_caps,
+            set_custom_header_png: m_set_custom_header_png,
+            clear_custom_header_png: m_clear_custom_header_png,
         };
 
         let mut info = MenyooPluginInfo::default();

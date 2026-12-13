@@ -2,6 +2,27 @@
 
 All notable updates to **Menyoo DX12** (`dxgi.dll` universal DirectX 12 overlay + cleanroom trainer).
 
+## [4.2.0] - 2026-12-13
+
+### Menyoo Online Dedicated Servers & Server Browser Launcher
+- **Standalone Desktop Server Browser (`menyoo-online-launcher.exe`):** Added a standalone native launcher for browsing live public and password-protected servers (with search, filter pills, direct connect, saved characters, friends/profile persistence, and 1-click runner auto-join using the zero-cheats Online-Only `dxgi.dll`) plus a built-in **`Host`** tab to configure and manage a local dedicated server.
+- **Dedicated Server (`menyoo-server`) with SQLite & Lua 5.4:** Added a standalone authoritative multiplayer server for Windows and Linux (`x86_64` / `aarch64`, up to 64 players) with embedded SQLite persistence (`players`, `inventory`, `vehicles`, `server_kv`), sandboxed Lua 5.4 resource scripting (`freeroam-core` and `rp-starter` example resources included), server-to-client notifications/teleports/world sync/vehicle spawns/cash updates, automatic Master List registration (`[DEDICATED]` / `[LUA]` / `[PW]` tags in both the Desktop Launcher and in-game `Public & LAN Lobbies`), and a 1-command Ubuntu `systemd` deployer (`scripts/deploy-server-ubuntu.sh`).
+
+### Story Mode, Customization & Plugin SDK
+- **Drop-In Custom Menu Header Banners (`menyooStuff\Headers\`):** Drop any `.png` or `.jpg` banner (`~420×110` / `3.8:1` recommended) into `menyooStuff\Headers\` and cycle it live under **`Settings -> Appearance -> Menu Header Banner`** (with `MENYOO DX12` kept visible in the menu footer bar). Added **Plugin SDK v6** (`set_custom_header_png` / `clear_custom_header_png`, backward-compatible with v1–v5 plugins).
+- **Protagonist Switch Height & Torso Fix (`GH #127`):** Stopped `Separate Protagonist Body Profiles` from normalizing vanilla protagonist scale or writing zeroed fat/muscle morphs on character switches when you have not edited body/height sliders (fixing Jason and Lucia becoming eye-level height and torso shirt clipping on default settings), and prevented unedited incoming protagonists from inheriting outgoing overrides.
+- **Weapon Wheel, Drive-By Holster & HUD FPS Fixes (`GH #130`):** Fixed `Allow Weapons Everywhere (Clubs / Interiors)` blocking Unarmed/Fists selection on the weapon wheel; fixed `All Weapons Driveby` dropping rifles and shotguns onto the road when holstered inside a vehicle (preserving the holster attach slot while patching only the in-hand slot); and fixed Menyoo's HUD FPS readout counting presents twice on wrapped/frame-gen swapchains.
+- **Saved Copied NPC Outfits Across Zones (`GH #100`):** Saved copied-NPC outfits now record and stream the donor's packfile/look before composing so NPC-specific clothing pieces load cleanly even when re-applied far away from the original NPC's area.
+- **Donor Appearance & Wardrobe Fixes (`GH #97`):** `Appearance Outfit Variant` now applies live on Left/Right without re-applying the ped; protagonist facial morph overrides pause while wearing a donor ped face so donor faces no longer distort; and `Head and Hair Only` mode now also copies the donor's skin tone.
+- **Heavy Vehicle / Increased Mass (`GH #129`):** Added a `Heavy Vehicle / Increased Mass` (`1x`–`10x`) slider under `Vehicle Options` that scales your current vehicle's real physics mass and restores its original mass cleanly when turned off or when exiting.
+- **Always Unidentified (Hollow White Stars):** Added an `Always Unidentified (Hollow White Stars)` toggle under `Player -> Wanted` that clears recognized witness/ID state so active wanted stars stay hollow white.
+
+### Installer, Uninstaller & Packaging
+- **Thorough Uninstaller Cleanup:** Expanded `Uninstall-Menyoo.cmd` and `scripts/install.ps1 -Uninstall` to detect both ASCII and UTF-16LE `Menyoo DX12` version-info markers across `dxgi.dll`, `version.dll`, `dxgi_chain.dll`, `dinput8.dll`, `winmm.dll`, `mods\*.dll`, `mods\*.asi`, and `plugins\dxgi.dll` (leaving third-party mods untouched), back up custom `menyooStuff\Headers\` banners alongside other user data, and scan parent/sibling runner folders for any other surviving Menyoo DLL copies so uninstall does not leave a stray copy recreating `menyooStuff\`.
+- **Standalone Online Packaging:** Updated `scripts/package-release.ps1` to stage `menyooStuff\Headers\README.txt` and optionally build/package `Menyoo-Online-v4.2.0-Windows-x64.zip` (launcher, dedicated server, Online-Only `dxgi.dll`, Lua resources, and server docs).
+
+---
+
 ## [4.1.5] - 2026-12-13
 
 ### Multiplayer & Online Co-Op

@@ -31,6 +31,7 @@ Everything Menyoo uses lives inside the **`menyooStuff`** folder (right next to 
 | **Change colors, speedometer & hotkeys** | Super Easy (1 min) | In-Game Menu or Notepad | `menyooStuff\menyooConfig.ini` |
 | **Swap menu click / beep sounds** | Super Easy (2 min) | Any `.wav` sound file | `menyooStuff\Sounds\` |
 | **Use your own custom font** | Super Easy (1 min) | Any `.ttf` or `.otf` font | `menyooStuff\Fonts\` |
+| **Use a custom menu header banner** | Super Easy (1 min) | Any `.png` or `.jpg` image | `menyooStuff\Headers\` |
 | **Translate the menu to your language** | Easy (10 min) | Notepad | `menyooStuff\languages\` |
 | **Share saved cars, outfits & maps** | Super Easy (1 min) | Copy & Paste files | `menyooStuff\{Maps,Outfits,Vehicles}\` |
 | **Swap menu preview pictures** | Easy (2 min) | `.png` picture files | `menyooStuff\Previews\` |
@@ -174,10 +175,15 @@ enabled = true                         ; Lets Menyoo load any .dll addons placed
 
 Save the file and press **`Ctrl + F7`** in-game to load your changes!
 
-### Custom Themes & Custom Fonts
+### Custom Themes, Fonts & Header Banners
 
 - **Save & Share Themes:** Pick your favorite colors under **`Settings -> Themes`** or **`Settings -> Menu Colours`**, then click **`Save Current Theme As... (.ini)`**. Send that `.ini` file to friends so they can use your exact theme!
-- **Custom Fonts:** Drop any `.ttf` or `.otf` font file into **`menyooStuff\Fonts\`** and restart your game — Menyoo loads it automatically!
+- **Custom Fonts (`menyooStuff\Fonts\`):** Drop any `.ttf` or `.otf` font file into **`menyooStuff\Fonts\`**, open **`Settings -> Appearance -> Menu Fonts`**, and cycle **`Custom Font File`** Left/Right to preview and apply live.
+- **Custom Menu Header Banners (`menyooStuff\Headers\`):**
+  1. Drop any `.png`, `.jpg`, or `.jpeg` banner image into **`menyooStuff\Headers\`** (wide `~420×110` / `3.8:1` aspect ratio recommended; higher-res images like `840×220` or `1260×330` scale cleanly with aspect-fill cropping and rounded top corners).
+  2. In-game, open **`Settings -> Appearance -> Menu Header Banner`** and cycle **`Header Banner File`** Left/Right (or click **`Rescan Headers Folder`** after dropping in new files, or **`Reset to Default Header`** anytime).
+  3. You can also set `custom_header_path = my_banner.png` under `[display]` in `menyooStuff\menyooConfig.ini`, or apply one from a native plugin via SDK v6 (`ctx.set_custom_header_png`).
+  4. When a custom header banner is active, **`MENYOO DX12`** always remains visible in the menu footer bar so the base menu stays clearly credited.
 
 ---
 

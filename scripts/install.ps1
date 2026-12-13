@@ -33,7 +33,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$SCRIPT_VERSION = "v4.1.5"
+$SCRIPT_VERSION = "v4.2.0"
 $RepoRoot = (Resolve-Path -LiteralPath (Split-Path -Parent $PSScriptRoot)).Path
 
 function Copy-TreeLiteral([string]$SrcDir, [string]$DstDir) {
@@ -935,7 +935,17 @@ function Test-IsMenyooProxyDll([string]$DllPath) {
     if (-not $DllPath -or (-not (Test-Path -LiteralPath $DllPath -PathType Leaf))) { return $false }
     try {
         $fi = Get-Item -LiteralPath $DllPath -ErrorAction Stop
-        if ($fi.Length -gt 20MB -or $fi.Length -lt 4KB) { return $false }
+        if ($fi.Length -gt 32MB -or $fi.Length -lt 16) { return $false }
+        try {
+            $vi = $fi.VersionInfo
+            if ($vi) {
+                if (($vi.ProductName -and ($vi.ProductName -match '(?i)Menyoo\s*DX12')) -or
+                    ($vi.InternalName -and ($vi.InternalName -ieq 'menyoo_dx12_proxy')) -or
+                    ($vi.FileDescription -and ($vi.FileDescription -match '(?i)Menyoo\s*DX12'))) {
+                    return $true
+                }
+            }
+        } catch {}
         $fs = [System.IO.File]::Open($DllPath, [System.IO.FileMode]::Open, [System.IO.FileAccess]::Read, ([System.IO.FileShare]::ReadWrite -bor [System.IO.FileShare]::Delete))
         try {
             $len = [int]$fs.Length
@@ -949,12 +959,114 @@ function Test-IsMenyooProxyDll([string]$DllPath) {
         } finally {
             $fs.Dispose()
         }
-        $txt = [System.Text.Encoding]::ASCII.GetString($bytes, 0, $offset)
-        return ($txt.IndexOf("MenyooDX12ProxyMarker", [System.StringComparison]::Ordinal) -ge 0) -or
-               ($txt.IndexOf("menyoo_proxy.log", [System.StringComparison]::Ordinal) -ge 0)
+        $ascii = [System.Text.Encoding]::ASCII.GetString($bytes, 0, $offset)
+        if (($ascii.IndexOf("MenyooDX12ProxyMarker", [System.StringComparison]::Ordinal) -ge 0) -or
+            ($ascii.IndexOf("menyoo_proxy.log", [System.StringComparison]::Ordinal) -ge 0) -or
+            ($ascii.IndexOf("menyoo_dx12_proxy", [System.StringComparison]::Ordinal) -ge 0)) {
+            return $true
+        }
+        $evenLen = $offset - ($offset % 2)
+        if ($evenLen -ge 22) {
+            $utf16 = [System.Text.Encoding]::Unicode.GetString($bytes, 0, $evenLen)
+            if (($utf16.IndexOf("Menyoo DX12", [System.StringComparison]::Ordinal) -ge 0) -or
+                ($utf16.IndexOf("menyoo_dx12_proxy", [System.StringComparison]::Ordinal) -ge 0)) {
+                return $true
+            }
+        }
+        return $false
     } catch {
         return $false
     }
+}
+
+function Find-MenyooProxyDllsInDir([string]$Dir) {
+    $hits = New-Object System.Collections.Generic.List[string]
+    if (-not $Dir -or (-not (Test-Path -LiteralPath $Dir -PathType Container))) { return @() }
+    $seen = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::OrdinalIgnoreCase)
+    $checkFile = {
+        param([string]$P)
+        if (-not $P -or (-not (Test-Path -LiteralPath $P -PathType Leaf))) { return }
+        try { $norm = (Resolve-Path -LiteralPath $P).Path } catch { $norm = $P }
+        if ($seen.Contains($norm)) { return }
+        if (Test-IsMenyooProxyDll $norm) {
+            [void]$seen.Add($norm)
+            $hits.Add($norm)
+        }
+    }
+    foreach ($rel in @("dxgi.dll", "version.dll", "dxgi_chain.dll", "dinput8.dll", "winmm.dll", "dxgi-original.dll", "mods\MenyooDX12.dll", "mods\menyoo.dll", "plugins\dxgi.dll")) {
+        & $checkFile (Join-Path $Dir $rel)
+    }
+    $modsDir = Join-Path $Dir "mods"
+    if (Test-Path -LiteralPath $modsDir -PathType Container) {
+        foreach ($mf in @(Get-ChildItem -LiteralPath $modsDir -File -ErrorAction SilentlyContinue | Where-Object { $_.Extension -ieq ".dll" -or $_.Extension -ieq ".asi" })) {
+            & $checkFile $mf.FullName
+        }
+    }
+    return @($hits)
+}
+
+function Find-SurvivingMenyooCopies([string]$ExcludeDir) {
+    $exNorm = ""
+    if ($ExcludeDir) {
+        try { $exNorm = (Resolve-Path -LiteralPath $ExcludeDir).Path.TrimEnd('\', '/') } catch { $exNorm = $ExcludeDir.TrimEnd('\', '/') }
+    }
+    $repoNorm = if ($RepoRoot) { $RepoRoot.TrimEnd('\', '/') } else { "" }
+    $scanDirs = New-Object System.Collections.Generic.List[string]
+    $dirSeen = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::OrdinalIgnoreCase)
+    $addScanDir = {
+        param([string]$D)
+        if (-not $D -or (-not (Test-Path -LiteralPath $D -PathType Container))) { return }
+        try { $n = (Resolve-Path -LiteralPath $D).Path.TrimEnd('\', '/') } catch { return }
+        if ($exNorm -and $n.Equals($exNorm, [System.StringComparison]::OrdinalIgnoreCase)) { return }
+        if ($repoNorm -and ($n.Equals($repoNorm, [System.StringComparison]::OrdinalIgnoreCase) -or $n.StartsWith("$repoNorm\", [System.StringComparison]::OrdinalIgnoreCase))) { return }
+        if ($dirSeen.Add($n)) { $scanDirs.Add($n) }
+    }
+    if ($exNorm) {
+        foreach ($sub in @("bin", "bin\x64", "bins", "bins\x64")) { & $addScanDir (Join-Path $exNorm $sub) }
+        $childBins = Join-Path $exNorm "bins"
+        if (Test-Path -LiteralPath $childBins -PathType Container) {
+            foreach ($cb in @(Get-ChildItem -LiteralPath $childBins -Directory -ErrorAction SilentlyContinue | Select-Object -First 12)) {
+                & $addScanDir $cb.FullName
+                & $addScanDir (Join-Path $cb.FullName "bin")
+            }
+        }
+        $par = Split-Path -Parent $exNorm
+        if ($par -and $par.Length -gt 3 -and (Test-Path -LiteralPath $par -PathType Container)) {
+            & $addScanDir $par
+            foreach ($sub in @("bin", "bin\x64", "bins", "bins\x64")) { & $addScanDir (Join-Path $par $sub) }
+            $parBins = Join-Path $par "bins"
+            if (Test-Path -LiteralPath $parBins -PathType Container) {
+                foreach ($pb in @(Get-ChildItem -LiteralPath $parBins -Directory -ErrorAction SilentlyContinue | Select-Object -First 12)) {
+                    & $addScanDir $pb.FullName
+                    & $addScanDir (Join-Path $pb.FullName "bin")
+                }
+            }
+            $parLeaf = Split-Path -Leaf $par
+            if ($parLeaf -match '^(?i)bins?$') {
+                $grand = Split-Path -Parent $par
+                if ($grand -and $grand.Length -gt 3 -and (Test-Path -LiteralPath $grand -PathType Container)) {
+                    & $addScanDir $grand
+                    foreach ($sub in @("bin", "bin\x64", "bins", "bins\x64")) { & $addScanDir (Join-Path $grand $sub) }
+                }
+                foreach ($sib in @(Get-ChildItem -LiteralPath $par -Directory -ErrorAction SilentlyContinue | Select-Object -First 12)) {
+                    & $addScanDir $sib.FullName
+                    & $addScanDir (Join-Path $sib.FullName "bin")
+                }
+            }
+        }
+    }
+    foreach ($otherInst in @(Find-InstalledMenyooDirs)) { & $addScanDir $otherInst }
+
+    $foundCopies = New-Object System.Collections.Generic.List[PSCustomObject]
+    $fileSeen = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::OrdinalIgnoreCase)
+    foreach ($sd in $scanDirs) {
+        foreach ($dllPath in @(Find-MenyooProxyDllsInDir $sd)) {
+            if ($fileSeen.Add($dllPath)) {
+                $foundCopies.Add([PSCustomObject]@{ Dir = $sd; DllPath = $dllPath })
+            }
+        }
+    }
+    return @($foundCopies)
 }
 
 function Get-LanguagePackStringCount([string]$Path) {
@@ -981,6 +1093,7 @@ function Stage-StuffDir([string]$TargetStuff, [string]$SourceRoot = "") {
         "$TargetStuff\Maps",
         "$TargetStuff\Sounds",
         "$TargetStuff\Fonts",
+        "$TargetStuff\Headers",
         "$TargetStuff\Previews",
         "$TargetStuff\Captures",
         "$TargetStuff\plugins",
@@ -1019,6 +1132,30 @@ OPTION B: NATIVE 64-BIT .dll PLUGINS (Rust or C/C++, SDK v2)
   Then copy `target\release\hello_plugin.dll` into `menyooStuff\plugins\`.
 - Only load plugin DLLs from authors you trust -- native DLLs run in-process.
 '@ | Set-Content -LiteralPath $pluginsReadmeDst -Encoding ASCII
+    }
+
+    $headersReadmeSrc = "$srcBase\menyooStuff\Headers\README.txt"
+    $headersReadmeDst = "$TargetStuff\Headers\README.txt"
+    if (Test-Path -LiteralPath $headersReadmeSrc -PathType Leaf) {
+        Copy-Item -LiteralPath $headersReadmeSrc -Destination $headersReadmeDst -Force
+    } elseif (-not (Test-Path -LiteralPath $headersReadmeDst -PathType Leaf)) {
+        @'
+MENYOO DX12 - Custom Menu Header Banners (menyooStuff\Headers\)
+===============================================================
+
+Drop any .png or .jpg/.jpeg banner image directly into this folder.
+Recommended size: ~420x110 px (or any wide ~3.8:1 aspect ratio image;
+higher-resolution banners such as 840x220 or 1260x330 scale cleanly).
+
+HOW TO USE:
+1. Copy your .png or .jpg file into `menyooStuff\Headers\`.
+2. In-game, open: Settings -> Appearance -> Menu Header Banner.
+3. Cycle `Header Banner File` Left/Right to preview and apply live
+   (or click `Rescan Headers Folder` if you added a file while running).
+
+NOTE: When a custom header banner is active, `MENYOO DX12` stays
+credited in the menu footer bar.
+'@ | Set-Content -LiteralPath $headersReadmeDst -Encoding ASCII
     }
 
     $srcLanguages = @(
@@ -2639,13 +2776,20 @@ function Backup-MenyooUserData([string]$TargetDir, [string]$StuffDir) {
             ($_.Name -notlike '.menyoo_*') -and ($_.Name -notlike '*.log') -and ($bundledScriptNames -notcontains $_.Name)
         })
     }
+    $userHeaderFiles = @()
+    $headersDir = Join-Path $StuffDir "Headers"
+    if (Test-Path -LiteralPath $headersDir -PathType Container) {
+        $userHeaderFiles = @(Get-ChildItem -LiteralPath $headersDir -Recurse -File -Force -ErrorAction SilentlyContinue | Where-Object {
+            ($_.Name -notlike '.menyoo_*') -and ($_.Name -notlike '*.log') -and ($_.Name -ine 'README.txt')
+        })
+    }
     $toCopyFiles = New-Object System.Collections.Generic.List[string]
     foreach ($fName in $userFiles) {
         $srcF = Join-Path $StuffDir $fName
         if (Test-Path -LiteralPath $srcF -PathType Leaf) { $toCopyFiles.Add($fName) }
     }
 
-    if ($toCopyDirs.Count -eq 0 -and $toCopyFiles.Count -eq 0 -and $userScriptFiles.Count -eq 0) {
+    if ($toCopyDirs.Count -eq 0 -and $toCopyFiles.Count -eq 0 -and $userScriptFiles.Count -eq 0 -and $userHeaderFiles.Count -eq 0) {
         return [PSCustomObject]@{ Ok = $true; BackupDir = ""; ItemCount = 0 }
     }
 
@@ -2688,6 +2832,19 @@ function Backup-MenyooUserData([string]$TargetDir, [string]$StuffDir) {
                 $copiedCount++
             }
         }
+        if ($userHeaderFiles.Count -gt 0) {
+            $hdrRoot = (Resolve-Path -LiteralPath $headersDir).Path.TrimEnd('\', '/')
+            foreach ($hf in $userHeaderFiles) {
+                $rel = $hf.FullName.Substring($hdrRoot.Length).TrimStart('\', '/')
+                $dstFile = Join-Path (Join-Path $backupDir "Headers") $rel
+                $dstPar = Split-Path -Parent $dstFile
+                if ($dstPar -and (-not (Test-Path -LiteralPath $dstPar -PathType Container))) {
+                    New-Item -ItemType Directory -Path $dstPar -Force -ErrorAction Stop | Out-Null
+                }
+                Copy-Item -LiteralPath $hf.FullName -Destination $dstFile -Force -ErrorAction Stop
+                $copiedCount++
+            }
+        }
         foreach ($fName in $toCopyFiles) {
             Copy-Item -LiteralPath (Join-Path $StuffDir $fName) -Destination (Join-Path $backupDir $fName) -Force -ErrorAction Stop
             $copiedCount++
@@ -2706,45 +2863,13 @@ function Write-UninstallMenyooCmd([string]$DstPath) {
 @echo off
 title Menyoo DX12 - Uninstaller
 echo Removing Menyoo DX12 (proxy DLL, menyooStuff, Update-Menyoo.cmd, Uninstall-Menyoo.cmd)...
-if exist "%~dp0dxgi.dll" (
-    set "MENYOO_CHK_DLL=%~dp0dxgi.dll"
-    powershell -NoProfile -Command "try{$fs=[IO.File]::Open($env:MENYOO_CHK_DLL,'Open','Read',[IO.FileShare]::ReadWrite -bor [IO.FileShare]::Delete);try{$b=New-Object byte[] $fs.Length;$n=$fs.Read($b,0,$b.Length)}finally{$fs.Dispose()};$t=[Text.Encoding]::ASCII.GetString($b,0,$n);if($t.IndexOf('MenyooDX12ProxyMarker') -ge 0 -or $t.IndexOf('menyoo_proxy.log') -ge 0){exit 0}}catch{};exit 1" >nul 2>&1
-    if not errorlevel 1 (
-        del /f /q "%~dp0dxgi.dll"
-        echo Removed Menyoo dxgi.dll.
-    ) else (
-        echo Skipped dxgi.dll - non-Menyoo file left untouched.
-    )
-)
+set "MENYOO_UNINST_DIR=%~dp0"
+powershell -NoProfile -Command "$d=$env:MENYOO_UNINST_DIR;if($d.Length -gt 3){$d=$d.TrimEnd('\','/')};function IsM([string]$p){try{$fi=Get-Item -LiteralPath $p -ErrorAction Stop;if($fi.Length -lt 16 -or $fi.Length -gt 32MB){return $false};try{$vi=$fi.VersionInfo;if($vi -and (($vi.ProductName -match '(?i)Menyoo\s*DX12') -or ($vi.InternalName -ieq 'menyoo_dx12_proxy') -or ($vi.FileDescription -match '(?i)Menyoo\s*DX12'))){return $true}}catch{};$fs=[IO.File]::Open($p,'Open','Read',[IO.FileShare]::ReadWrite -bor [IO.FileShare]::Delete);try{$b=New-Object byte[] $fs.Length;$n=$fs.Read($b,0,$b.Length)}finally{$fs.Dispose()};$a=[Text.Encoding]::ASCII.GetString($b,0,$n);if($a.IndexOf('MenyooDX12ProxyMarker') -ge 0 -or $a.IndexOf('menyoo_proxy.log') -ge 0 -or $a.IndexOf('menyoo_dx12_proxy') -ge 0){return $true};$el=($n -band -2);if($el -ge 22){$u=[Text.Encoding]::Unicode.GetString($b,0,$el);if($u.IndexOf('Menyoo DX12') -ge 0 -or $u.IndexOf('menyoo_dx12_proxy') -ge 0){return $true}}}catch{};return $false};$cands=New-Object System.Collections.Generic.List[string];foreach($r in @('dxgi.dll','version.dll','dxgi_chain.dll','dinput8.dll','winmm.dll','dxgi-original.dll','mods\MenyooDX12.dll','mods\menyoo.dll','plugins\dxgi.dll')){$p=Join-Path $d $r;if(Test-Path -LiteralPath $p -PathType Leaf){$cands.Add($p)}};$md=Join-Path $d 'mods';if(Test-Path -LiteralPath $md -PathType Container){foreach($mf in @(Get-ChildItem -LiteralPath $md -File -ErrorAction SilentlyContinue|Where-Object{$_.Extension -ieq '.dll' -or $_.Extension -ieq '.asi'})){if(-not $cands.Contains($mf.FullName)){$cands.Add($mf.FullName)}}};foreach($p in $cands){if(IsM $p){try{Remove-Item -LiteralPath $p -Force;Write-Host ('Removed Menyoo '+$p.Substring($d.Length).TrimStart('\','/'))}catch{Write-Host ('Could not remove '+$p+': '+$_.Exception.Message)}}elseif($p -match '(?i)\\(dxgi|version)\.dll$'){Write-Host ('Skipped '+[IO.Path]::GetFileName($p)+' - non-Menyoo file left untouched.')}}"
 if exist "%~dp0dxgi.dll.old.*" del /f /q "%~dp0dxgi.dll.old.*" >nul 2>&1
-if exist "%~dp0version.dll" (
-    set "MENYOO_CHK_DLL=%~dp0version.dll"
-    powershell -NoProfile -Command "try{$fs=[IO.File]::Open($env:MENYOO_CHK_DLL,'Open','Read',[IO.FileShare]::ReadWrite -bor [IO.FileShare]::Delete);try{$b=New-Object byte[] $fs.Length;$n=$fs.Read($b,0,$b.Length)}finally{$fs.Dispose()};$t=[Text.Encoding]::ASCII.GetString($b,0,$n);if($t.IndexOf('MenyooDX12ProxyMarker') -ge 0 -or $t.IndexOf('menyoo_proxy.log') -ge 0){exit 0}}catch{};exit 1" >nul 2>&1
-    if not errorlevel 1 (
-        del /f /q "%~dp0version.dll"
-        echo Removed Menyoo version.dll.
-    ) else (
-        echo Skipped version.dll - non-Menyoo file left untouched.
-    )
-)
 if exist "%~dp0version.dll.old.*" del /f /q "%~dp0version.dll.old.*" >nul 2>&1
-if exist "%~dp0mods\MenyooDX12.dll" (
-    set "MENYOO_CHK_DLL=%~dp0mods\MenyooDX12.dll"
-    powershell -NoProfile -Command "try{$fs=[IO.File]::Open($env:MENYOO_CHK_DLL,'Open','Read',[IO.FileShare]::ReadWrite -bor [IO.FileShare]::Delete);try{$b=New-Object byte[] $fs.Length;$n=$fs.Read($b,0,$b.Length)}finally{$fs.Dispose()};$t=[Text.Encoding]::ASCII.GetString($b,0,$n);if($t.IndexOf('MenyooDX12ProxyMarker') -ge 0 -or $t.IndexOf('menyoo_proxy.log') -ge 0){exit 0}}catch{};exit 1" >nul 2>&1
-    if not errorlevel 1 (
-        del /f /q "%~dp0mods\MenyooDX12.dll"
-        echo Removed Menyoo mods\MenyooDX12.dll.
-    )
-)
+if exist "%~dp0dinput8.dll.old.*" del /f /q "%~dp0dinput8.dll.old.*" >nul 2>&1
+if exist "%~dp0winmm.dll.old.*" del /f /q "%~dp0winmm.dll.old.*" >nul 2>&1
 if exist "%~dp0mods\MenyooDX12.dll.old.*" del /f /q "%~dp0mods\MenyooDX12.dll.old.*" >nul 2>&1
-if exist "%~dp0mods\menyoo.dll" (
-    set "MENYOO_CHK_DLL=%~dp0mods\menyoo.dll"
-    powershell -NoProfile -Command "try{$fs=[IO.File]::Open($env:MENYOO_CHK_DLL,'Open','Read',[IO.FileShare]::ReadWrite -bor [IO.FileShare]::Delete);try{$b=New-Object byte[] $fs.Length;$n=$fs.Read($b,0,$b.Length)}finally{$fs.Dispose()};$t=[Text.Encoding]::ASCII.GetString($b,0,$n);if($t.IndexOf('MenyooDX12ProxyMarker') -ge 0 -or $t.IndexOf('menyoo_proxy.log') -ge 0){exit 0}}catch{};exit 1" >nul 2>&1
-    if not errorlevel 1 (
-        del /f /q "%~dp0mods\menyoo.dll"
-        echo Removed Menyoo mods\menyoo.dll.
-    )
-)
 if exist "%~dp0mods\menyoo.dll.old.*" del /f /q "%~dp0mods\menyoo.dll.old.*" >nul 2>&1
 if exist "%~dp0Update-Menyoo.cmd" del /f /q "%~dp0Update-Menyoo.cmd"
 if exist "%~dp0menyooStuff\.menyoo_renamed_optiscaler_from_dxgi" (
@@ -2792,13 +2917,14 @@ for %%B in ("%~dp0*.ps1.menyoo.bak") do (
 )
 if exist "%~dp0menyooStuff" (
     set "MENYOO_UNINST_DIR=%~dp0"
-    powershell -NoProfile -Command "$ErrorActionPreference='Stop';try{$d=$env:MENYOO_UNINST_DIR;if($d.Length -gt 3){$d=$d.TrimEnd('\','/')};$s=Join-Path $d 'menyooStuff';$dirs=@('Vehicles','Outfits','Loadouts','Spooner','Maps');$files=@('menyooConfig.ini','Favourites.ini','MenuFavourites.tsv','teleports.json','saved_outfits.json','keybinds.ini','startup_preset.ini');$skipScr=@('README.txt','demo_stunt_boost.ms');$cDirs=@($dirs|Where-Object{$p=Join-Path $s $_;(Test-Path -LiteralPath $p -PathType Container)-and(@(Get-ChildItem -LiteralPath $p -Recurse -File -Force -ErrorAction SilentlyContinue|Where-Object{$_.Name -notlike '.menyoo_*' -and $_.Name -notlike '*.log'}).Count -gt 0)});$scrDir=Join-Path $s 'scripts';$cScr=if(Test-Path -LiteralPath $scrDir -PathType Container){@(Get-ChildItem -LiteralPath $scrDir -Recurse -File -Force -ErrorAction SilentlyContinue|Where-Object{$_.Name -notlike '.menyoo_*' -and $_.Name -notlike '*.log' -and $skipScr -notcontains $_.Name})}else{@()};$cFiles=@($files|Where-Object{Test-Path -LiteralPath (Join-Path $s $_) -PathType Leaf});if($cDirs.Count -eq 0 -and $cScr.Count -eq 0 -and $cFiles.Count -eq 0){exit 0};$ts=(Get-Date).ToString('yyyyMMdd-HHmmss');$bk=Join-Path $d ('Menyoo-Backup-'+$ts);$n=0;while(Test-Path -LiteralPath $bk){$n++;$bk=Join-Path $d ('Menyoo-Backup-'+$ts+'_'+$n)};New-Item -ItemType Directory -Path $bk -Force|Out-Null;$cnt=0;foreach($dn in $cDirs){$sr=(Resolve-Path -LiteralPath (Join-Path $s $dn)).Path.TrimEnd('\','/');foreach($f in @(Get-ChildItem -LiteralPath $sr -Recurse -File -Force|Where-Object{$_.Name -notlike '.menyoo_*' -and $_.Name -notlike '*.log'})){$rel=$f.FullName.Substring($sr.Length).TrimStart('\','/');$df=Join-Path (Join-Path $bk $dn) $rel;$dp=Split-Path -Parent $df;if($dp -and -not(Test-Path -LiteralPath $dp -PathType Container)){New-Item -ItemType Directory -Path $dp -Force|Out-Null};Copy-Item -LiteralPath $f.FullName -Destination $df -Force;$cnt++}};if($cScr.Count -gt 0){$sr=(Resolve-Path -LiteralPath $scrDir).Path.TrimEnd('\','/');foreach($f in $cScr){$rel=$f.FullName.Substring($sr.Length).TrimStart('\','/');$df=Join-Path (Join-Path $bk 'scripts') $rel;$dp=Split-Path -Parent $df;if($dp -and -not(Test-Path -LiteralPath $dp -PathType Container)){New-Item -ItemType Directory -Path $dp -Force|Out-Null};Copy-Item -LiteralPath $f.FullName -Destination $df -Force;$cnt++}};foreach($fn in $cFiles){Copy-Item -LiteralPath (Join-Path $s $fn) -Destination (Join-Path $bk $fn) -Force;$cnt++};Write-Host ('[Backup] Saved '+$cnt+' user file(s) to: '+$bk);exit 0}catch{Write-Host ('[Backup] WARNING: Backup failed - keeping menyooStuff intact: '+$_.Exception.Message);exit 1}"
+    powershell -NoProfile -Command "$ErrorActionPreference='Stop';try{$d=$env:MENYOO_UNINST_DIR;if($d.Length -gt 3){$d=$d.TrimEnd('\','/')};$s=Join-Path $d 'menyooStuff';$dirs=@('Vehicles','Outfits','Loadouts','Spooner','Maps');$files=@('menyooConfig.ini','Favourites.ini','MenuFavourites.tsv','teleports.json','saved_outfits.json','keybinds.ini','startup_preset.ini');$skipScr=@('README.txt','demo_stunt_boost.ms');$cDirs=@($dirs|Where-Object{$p=Join-Path $s $_;(Test-Path -LiteralPath $p -PathType Container)-and(@(Get-ChildItem -LiteralPath $p -Recurse -File -Force -ErrorAction SilentlyContinue|Where-Object{$_.Name -notlike '.menyoo_*' -and $_.Name -notlike '*.log'}).Count -gt 0)});$scrDir=Join-Path $s 'scripts';$cScr=if(Test-Path -LiteralPath $scrDir -PathType Container){@(Get-ChildItem -LiteralPath $scrDir -Recurse -File -Force -ErrorAction SilentlyContinue|Where-Object{$_.Name -notlike '.menyoo_*' -and $_.Name -notlike '*.log' -and $skipScr -notcontains $_.Name})}else{@()};$hdrDir=Join-Path $s 'Headers';$cHdr=if(Test-Path -LiteralPath $hdrDir -PathType Container){@(Get-ChildItem -LiteralPath $hdrDir -Recurse -File -Force -ErrorAction SilentlyContinue|Where-Object{$_.Name -notlike '.menyoo_*' -and $_.Name -notlike '*.log' -and $_.Name -ine 'README.txt'})}else{@()};$cFiles=@($files|Where-Object{Test-Path -LiteralPath (Join-Path $s $_) -PathType Leaf});if($cDirs.Count -eq 0 -and $cScr.Count -eq 0 -and $cHdr.Count -eq 0 -and $cFiles.Count -eq 0){exit 0};$ts=(Get-Date).ToString('yyyyMMdd-HHmmss');$bk=Join-Path $d ('Menyoo-Backup-'+$ts);$n=0;while(Test-Path -LiteralPath $bk){$n++;$bk=Join-Path $d ('Menyoo-Backup-'+$ts+'_'+$n)};New-Item -ItemType Directory -Path $bk -Force|Out-Null;$cnt=0;foreach($dn in $cDirs){$sr=(Resolve-Path -LiteralPath (Join-Path $s $dn)).Path.TrimEnd('\','/');foreach($f in @(Get-ChildItem -LiteralPath $sr -Recurse -File -Force|Where-Object{$_.Name -notlike '.menyoo_*' -and $_.Name -notlike '*.log'})){$rel=$f.FullName.Substring($sr.Length).TrimStart('\','/');$df=Join-Path (Join-Path $bk $dn) $rel;$dp=Split-Path -Parent $df;if($dp -and -not(Test-Path -LiteralPath $dp -PathType Container)){New-Item -ItemType Directory -Path $dp -Force|Out-Null};Copy-Item -LiteralPath $f.FullName -Destination $df -Force;$cnt++}};if($cScr.Count -gt 0){$sr=(Resolve-Path -LiteralPath $scrDir).Path.TrimEnd('\','/');foreach($f in $cScr){$rel=$f.FullName.Substring($sr.Length).TrimStart('\','/');$df=Join-Path (Join-Path $bk 'scripts') $rel;$dp=Split-Path -Parent $df;if($dp -and -not(Test-Path -LiteralPath $dp -PathType Container)){New-Item -ItemType Directory -Path $dp -Force|Out-Null};Copy-Item -LiteralPath $f.FullName -Destination $df -Force;$cnt++}};if($cHdr.Count -gt 0){$sr=(Resolve-Path -LiteralPath $hdrDir).Path.TrimEnd('\','/');foreach($f in $cHdr){$rel=$f.FullName.Substring($sr.Length).TrimStart('\','/');$df=Join-Path (Join-Path $bk 'Headers') $rel;$dp=Split-Path -Parent $df;if($dp -and -not(Test-Path -LiteralPath $dp -PathType Container)){New-Item -ItemType Directory -Path $dp -Force|Out-Null};Copy-Item -LiteralPath $f.FullName -Destination $df -Force;$cnt++}};foreach($fn in $cFiles){Copy-Item -LiteralPath (Join-Path $s $fn) -Destination (Join-Path $bk $fn) -Force;$cnt++};Write-Host ('[Backup] Saved '+$cnt+' user file(s) to: '+$bk);exit 0}catch{Write-Host ('[Backup] WARNING: Backup failed - keeping menyooStuff intact: '+$_.Exception.Message);exit 1}"
     if not errorlevel 1 (
         rmdir /s /q "%~dp0menyooStuff"
     ) else (
         echo Skipped removing menyooStuff because user-data backup failed.
     )
 )
+powershell -NoProfile -Command "$d=$env:MENYOO_UNINST_DIR;if($d.Length -gt 3){$d=$d.TrimEnd('\','/')};function IsM([string]$p){try{$fi=Get-Item -LiteralPath $p -ErrorAction Stop;if($fi.Length -lt 16 -or $fi.Length -gt 32MB){return $false};try{$vi=$fi.VersionInfo;if($vi -and (($vi.ProductName -match '(?i)Menyoo\s*DX12') -or ($vi.InternalName -ieq 'menyoo_dx12_proxy'))){return $true}}catch{};$fs=[IO.File]::Open($p,'Open','Read',[IO.FileShare]::ReadWrite -bor [IO.FileShare]::Delete);try{$b=New-Object byte[] $fs.Length;$n=$fs.Read($b,0,$b.Length)}finally{$fs.Dispose()};$a=[Text.Encoding]::ASCII.GetString($b,0,$n);if($a.IndexOf('MenyooDX12ProxyMarker') -ge 0 -or $a.IndexOf('menyoo_proxy.log') -ge 0 -or $a.IndexOf('menyoo_dx12_proxy') -ge 0){return $true};$el=($n -band -2);if($el -ge 22){$u=[Text.Encoding]::Unicode.GetString($b,0,$el);if($u.IndexOf('Menyoo DX12') -ge 0 -or $u.IndexOf('menyoo_dx12_proxy') -ge 0){return $true}}}catch{};return $false};$dirs=New-Object System.Collections.Generic.List[string];$seen=New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase);$add={param($x);if($x -and (Test-Path -LiteralPath $x -PathType Container)){try{$n=(Resolve-Path -LiteralPath $x).Path.TrimEnd('\','/')}catch{return};if((-not $n.Equals($d,[StringComparison]::OrdinalIgnoreCase)) -and $seen.Add($n)){$dirs.Add($n)}}};foreach($s in @('bin','bin\x64','bins','bins\x64')){& $add (Join-Path $d $s)};$cb=Join-Path $d 'bins';if(Test-Path -LiteralPath $cb -PathType Container){foreach($c in @(Get-ChildItem -LiteralPath $cb -Directory -ErrorAction SilentlyContinue|Select-Object -First 12)){& $add $c.FullName;& $add (Join-Path $c.FullName 'bin')}};$par=Split-Path -Parent $d;if($par -and $par.Length -gt 3){& $add $par;foreach($s in @('bin','bin\x64','bins','bins\x64')){& $add (Join-Path $par $s)};$pb=Join-Path $par 'bins';if(Test-Path -LiteralPath $pb -PathType Container){foreach($c in @(Get-ChildItem -LiteralPath $pb -Directory -ErrorAction SilentlyContinue|Select-Object -First 12)){& $add $c.FullName;& $add (Join-Path $c.FullName 'bin')}};if((Split-Path -Leaf $par) -match '^(?i)bins?$'){foreach($c in @(Get-ChildItem -LiteralPath $par -Directory -ErrorAction SilentlyContinue|Select-Object -First 12)){& $add $c.FullName;& $add (Join-Path $c.FullName 'bin')}}};$hits=New-Object System.Collections.Generic.List[string];foreach($sd in $dirs){foreach($r in @('dxgi.dll','version.dll','dxgi_chain.dll','dinput8.dll','winmm.dll','dxgi-original.dll','mods\MenyooDX12.dll','mods\menyoo.dll','plugins\dxgi.dll')){$fp=Join-Path $sd $r;if((Test-Path -LiteralPath $fp -PathType Leaf) -and (IsM $fp)){$hits.Add($fp)}};$md=Join-Path $sd 'mods';if(Test-Path -LiteralPath $md -PathType Container){foreach($mf in @(Get-ChildItem -LiteralPath $md -File -ErrorAction SilentlyContinue|Where-Object{$_.Extension -ieq '.dll' -or $_.Extension -ieq '.asi'})){if((-not $hits.Contains($mf.FullName)) -and (IsM $mf.FullName)){$hits.Add($mf.FullName)}}}};if($hits.Count -gt 0){Write-Host ('[!] WARNING: Found '+$hits.Count+' other surviving Menyoo DLL copy/copies in nearby runner folder(s):');foreach($h in $hits){Write-Host ('    -> '+$h)};Write-Host '    Delete those copies or run Uninstall-Menyoo.cmd there too so Menyoo stops loading!'}"
 netsh advfirewall firewall show rule name="Menyoo DX12 Co-Op UDP" >nul 2>&1
 if not errorlevel 1 (
     netsh advfirewall firewall delete rule name="Menyoo DX12 Co-Op UDP" >nul 2>&1
@@ -2830,10 +2956,7 @@ function Test-HasMenyooInstall([string]$Dir) {
     foreach ($mRel in @("menyooStuff\.menyoo_dxgi_installed", "menyooStuff\.menyoo_version_installed", "menyooStuff\.menyoo_mods_installed")) {
         if (Test-Path -LiteralPath (Join-Path $Dir $mRel) -PathType Leaf) { return $true }
     }
-    foreach ($dllRel in @("dxgi.dll", "version.dll", "mods\MenyooDX12.dll", "mods\menyoo.dll")) {
-        $dp = Join-Path $Dir $dllRel
-        if ((Test-Path -LiteralPath $dp -PathType Leaf) -and (Test-IsMenyooProxyDll $dp)) { return $true }
-    }
+    if (@(Find-MenyooProxyDllsInDir $Dir).Count -gt 0) { return $true }
     return $false
 }
 
@@ -2930,7 +3053,7 @@ function Find-InstalledMenyooDirs {
     return @($found)
 }
 
-function Uninstall-FromGameFolder([string]$Dir, [bool]$AllowPrompt = $false) {
+function Uninstall-FromGameFolder([string]$Dir, [bool]$AllowPrompt = $false, [bool]$SkipSiblingScan = $false) {
     $Dir = $Dir.Trim().Trim('"')
     if (-not $Dir -or -not (Test-Path -LiteralPath $Dir -PathType Container)) {
         throw "Folder not found: '$Dir'"
@@ -2960,47 +3083,32 @@ function Uninstall-FromGameFolder([string]$Dir, [bool]$AllowPrompt = $false) {
     $updater = Join-Path $Dir "Update-Menyoo.cmd"
 
     $removedAny = $false
-    if (Test-Path -LiteralPath $dstDll -PathType Leaf) {
-        if (Test-IsMenyooProxyDll $dstDll) {
-            Remove-Item -LiteralPath $dstDll -Force
-            Write-Host "[Uninstall] Removed $dstDll" -ForegroundColor Green
+    $removedDllSet = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::OrdinalIgnoreCase)
+    foreach ($mDll in @(Find-MenyooProxyDllsInDir $Dir)) {
+        try {
+            Remove-Item -LiteralPath $mDll -Force
+            Write-Host "[Uninstall] Removed $mDll" -ForegroundColor Green
+            [void]$removedDllSet.Add($mDll)
             $removedAny = $true
-        } else {
-            Write-Host "[Uninstall] Skipped $dstDll (does not look like Menyoo DX12 proxy -- left untouched)" -ForegroundColor Yellow
+        } catch {
+            Write-Host "[Uninstall] WARNING: Could not remove $mDll ($($_.Exception.Message)) -- close the game/launcher and retry." -ForegroundColor Yellow
         }
     }
-    foreach ($oldSwap in @(Get-ChildItem -LiteralPath $Dir -Filter "dxgi.dll.old*" -File -Force -ErrorAction SilentlyContinue)) {
-        try { Remove-Item -LiteralPath $oldSwap.FullName -Force -ErrorAction SilentlyContinue } catch {}
+    if ((Test-Path -LiteralPath $dstDll -PathType Leaf) -and (-not $removedDllSet.Contains($dstDll))) {
+        Write-Host "[Uninstall] Skipped $dstDll (does not look like Menyoo DX12 proxy -- left untouched)" -ForegroundColor Yellow
     }
-    if (Test-Path -LiteralPath $verDll -PathType Leaf) {
-        if (Test-IsMenyooProxyDll $verDll) {
-            Remove-Item -LiteralPath $verDll -Force
-            Write-Host "[Uninstall] Removed $verDll" -ForegroundColor Green
-            $removedAny = $true
-        } elseif (Test-Path -LiteralPath $verMarker -PathType Leaf) {
-            Write-Host "[Uninstall] Skipped $verDll (does not look like Menyoo DX12 proxy -- left untouched)" -ForegroundColor Yellow
+    if ((Test-Path -LiteralPath $verDll -PathType Leaf) -and (-not $removedDllSet.Contains($verDll)) -and (Test-Path -LiteralPath $verMarker -PathType Leaf)) {
+        Write-Host "[Uninstall] Skipped $verDll (does not look like Menyoo DX12 proxy -- left untouched)" -ForegroundColor Yellow
+    }
+    foreach ($swapPat in @("dxgi.dll.old*", "version.dll.old*", "dinput8.dll.old*", "winmm.dll.old*")) {
+        foreach ($oldSwap in @(Get-ChildItem -LiteralPath $Dir -Filter $swapPat -File -Force -ErrorAction SilentlyContinue)) {
+            try { Remove-Item -LiteralPath $oldSwap.FullName -Force -ErrorAction SilentlyContinue } catch {}
         }
     }
-    foreach ($oldSwap in @(Get-ChildItem -LiteralPath $Dir -Filter "version.dll.old*" -File -Force -ErrorAction SilentlyContinue)) {
-        try { Remove-Item -LiteralPath $oldSwap.FullName -Force -ErrorAction SilentlyContinue } catch {}
-    }
-    foreach ($mRel in @("mods\MenyooDX12.dll", "mods\menyoo.dll")) {
-        $mp = Join-Path $Dir $mRel
-        if (Test-Path -LiteralPath $mp -PathType Leaf) {
-            if (Test-IsMenyooProxyDll $mp) {
-                Remove-Item -LiteralPath $mp -Force
-                Write-Host "[Uninstall] Removed $mp" -ForegroundColor Green
-                $removedAny = $true
-            } elseif (Test-Path -LiteralPath $modsMarker -PathType Leaf) {
-                Write-Host "[Uninstall] Skipped $mp (does not look like Menyoo DX12 proxy -- left untouched)" -ForegroundColor Yellow
-            }
-        }
-        $mDir = Split-Path -Parent $mp
-        $mLeaf = Split-Path -Leaf $mp
-        if ($mDir -and (Test-Path -LiteralPath $mDir -PathType Container)) {
-            foreach ($oldSwap in @(Get-ChildItem -LiteralPath $mDir -Filter "$mLeaf.old*" -File -Force -ErrorAction SilentlyContinue)) {
-                try { Remove-Item -LiteralPath $oldSwap.FullName -Force -ErrorAction SilentlyContinue } catch {}
-            }
+    $modsDirLocal = Join-Path $Dir "mods"
+    if (Test-Path -LiteralPath $modsDirLocal -PathType Container) {
+        foreach ($oldSwap in @(Get-ChildItem -LiteralPath $modsDirLocal -Filter "*.old*" -File -Force -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '^(?i)(MenyooDX12|menyoo)\.dll\.old' })) {
+            try { Remove-Item -LiteralPath $oldSwap.FullName -Force -ErrorAction SilentlyContinue } catch {}
         }
     }
     $chainMark  = Join-Path $stuff ".menyoo_chained_from_ultrawide"
@@ -3075,6 +3183,39 @@ function Uninstall-FromGameFolder([string]$Dir, [bool]$AllowPrompt = $false) {
         Write-Host "[Uninstall] Cleanly removed Menyoo DX12 from $Dir (game files and saves untouched)." -ForegroundColor Cyan
     } else {
         Write-Host "[Uninstall] No Menyoo DX12 files found in $Dir." -ForegroundColor Yellow
+    }
+
+    if (-not $SkipSiblingScan) {
+        $surviving = @(Find-SurvivingMenyooCopies $Dir)
+        if ($surviving.Count -gt 0) {
+            Write-Host ""
+            Write-Host "  ==========================================================================" -ForegroundColor Yellow
+            Write-Host "   [!] FOUND $($surviving.Count) OTHER SURVIVING MENYOO DLL COPY / COPIES!" -ForegroundColor Yellow
+            Write-Host "  ==========================================================================" -ForegroundColor Yellow
+            Write-Host "   If Menyoo still loads and recreates menyooStuff\ after uninstalling," -ForegroundColor Yellow
+            Write-Host "   your runner is loading one of these other copies:" -ForegroundColor Yellow
+            foreach ($sv in $surviving) {
+                Write-Host "     -> $($sv.DllPath)" -ForegroundColor Cyan
+            }
+            Write-Host ""
+            $survivingDirs = @($surviving | ForEach-Object { $_.Dir } | Select-Object -Unique)
+            if ($AllowPrompt) {
+                $rmOthers = ("$(Read-Host "  Remove ALL $($surviving.Count) surviving Menyoo copy/copies above too? [Y/n]")").Trim()
+                if (-not $rmOthers -or $rmOthers -ieq "Y" -or $rmOthers -ieq "YES") {
+                    foreach ($sDir in $survivingDirs) {
+                        Uninstall-FromGameFolder $sDir $false $true
+                    }
+                } else {
+                    Write-Host "  [Uninstall] Left other Menyoo copies untouched (re-run Uninstall-Menyoo.cmd to remove them later)." -ForegroundColor DarkGray
+                }
+            } else {
+                Write-Host "   To remove those copies too, run:" -ForegroundColor White
+                foreach ($sDir in $survivingDirs) {
+                    Write-Host "     powershell -ExecutionPolicy Bypass -File `"$PSCommandPath`" -Uninstall -GameDir `"$sDir`"" -ForegroundColor Cyan
+                }
+            }
+            Write-Host ""
+        }
     }
 }
 
