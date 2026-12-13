@@ -2,6 +2,22 @@
 
 All notable updates to **Menyoo DX12** (`dxgi.dll` universal DirectX 12 overlay + cleanroom trainer).
 
+## [4.1.5] - 2026-12-13
+
+### Multiplayer & Online Co-Op
+- **Remote movement, aiming & shooting:** Replaced legacy movement and aim calls so other players visibly walk, sprint, crouch-walk, jump, aim while moving, and play firing animations on foot instead of sliding or standing stiff; fixed weapon sync toggling weapons back off mid-equip and cleared unintended flashlight beams on remote players' weapons.
+- **Vehicle drive-by, passenger exit & high-speed smoothness:** Added driver and passenger drive-by aiming and shooting from inside vehicles; replaced teleporting on passenger exit with a natural door-open exit animation at low speeds; and fixed high-speed car/motorcycle jitter and trailing lag over WAN connections.
+- **Vehicle ownership & destruction sync:** Stopped duplicate cars from spawning or vanishing under passengers when a host exits or changes vehicles (the driver now always holds vehicle control); synced vehicle door break-offs, window shatters, lights, fire, and repairs; fixed dead NPCs vanishing right after being killed; and added drivers to synced traffic and police cars so they no longer appear empty.
+- **Relay host migration & crash fixes:** Updated the relay and client so another player automatically takes over as host if the host leaves or crashes instead of leaving the session stalled (both official US-West and EU-Central relays are already updated to `v4.1.5`), and added null guards targeting two Co-Op ragdoll crashes (`+0x4be11a7` / `+0x01c97b69`).
+- **Lobby joining, HUD & session controls:** Fixed `Join by Code` auto-joining clipboard codes before you can edit them, added `Join by Password` directly in the `Online` menu plus password prompts for `[PW]` public lobbies, switched `[T]` chat to a non-blocking bottom-left inline bar (showing recent lines while typing), added a `[Z]` quick player list overlay, moved kill/join/leave events into a unified bottom-left feed with matching player colors across radar blips and 3D nameplates, and added personal `Passive Mode` and Free-Roam `Shared Wanted Level` toggles.
+
+### Story Mode, Trainer & UI
+- **Outfits, wardrobe & character fixes:** Fixed copied NPC outfits stripping back to underwear after teleporting or streaming into a new area; fixed a `v4.1.4` regression where swapping into an NPC model could strip the character or lock hair/closet grooming a couple seconds later; fixed fursuit paws/feet and Apex outfit variation matching; added an optional `Protagonist Voice on NPC Swap` toggle in `Skin Changer` (covering both vocal efforts and Greet/Taunt ambient speech); added a `Relationship & Criminal Profile` submenu under `Player -> Body & Stats`; and fixed the default `180 cm` height override and swapped protagonist body profile slots (`Height` now defaults to vanilla until changed).
+- **Stutter & FPS regression fix (`GH #128`):** Replaced `v4.1.3`'s per-frame page-cache expiry with a pinned title-image range and tiered cache refresh (still revalidating immediately on character swaps and cutscene transitions), addressing the stutters and frame drops reported when using `Engine Power`, `Tire Grip`, or opening the menu.
+- **Weapons, fire & custom fonts:** Fixed `Remove All Weapons` and `Remove Current Weapon` leaving stuck items (such as basketballs or blank-stat placeholder weapons) in the Weapon Locker and hid placeholder zero-damage weapons from normal lists; fixed `Extinguish Nearby Fire`; added custom `.ttf`/`.otf` font loading under `Settings -> Appearance -> Menu Fonts` (`menyooStuff\Fonts\`); and cleaned up the `dxgi.dll` PE layout and version metadata to help reduce antivirus false positives.
+
+---
+
 ## [4.1.4] - 2026-12-12
 
 ### Online Co-Op Improvements
