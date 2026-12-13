@@ -2330,6 +2330,7 @@
     "Host moderation: kicks and IP-bans this player from rejoining this room!": "Modération hôte : expulse et bannit l'IP de ce joueur de ce salon !",
     "Host moderation: kicks and IP-bans this player from rejoining!": "Modération Hôte : expulse et bannit l'IP de ce joueur !",
     "Host moderation: kicks and blocks this player from rejoining.": "Modération : exclut et empêche ce joueur de revenir.",
+    "Host only: summons all connected players to your current location.": "Hote uniquement : teleporte tous les joueurs connectes a votre position.",
     "Host or join Co-Op rooms with 1:1 shared world sync, lobbies, chat & party modes.": "Hébergez/rejoignez des salons Co-Op (synchro 1:1, lobbies, chat et modes festifs).",
     "Host or join Co-Op rooms with shared world sync, lobbies, chat & party modes.": "Hébergez/rejoignez des salons Co-Op (synchro monde, lobbies, chat et modes).",
     "Host or join a room in Online (Co-Op) to see live players here!": "Hébergez ou rejoignez un salon En ligne (Co-Op) pour voir les joueurs ici !",

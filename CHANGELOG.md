@@ -2,6 +2,22 @@
 
 All notable updates to **Menyoo DX12** (`dxgi.dll` universal DirectX 12 overlay + cleanroom trainer).
 
+## [4.2.5] - 2026-12-13
+
+### Online Co-Op & PvP
+- **Host-only `Summon All`:** Restricted **`Summon All Friends Here`** so only the active lobby Host can send summons, and clients now ignore incoming summons from non-host peers (with a 3-second cooldown) to stop Summon All spam in public PvP lobbies.
+- **Fighter plane & vehicle homing lock-on in Co-Op/LAN PvP (`GH #138`):** When Friendly Fire (PvP) is enabled and Passive Mode is off, remote players' vehicles now clear invincibility/damage-proof blockers and sync targeting flags so aircraft homing missiles can lock onto remote PvP players. *(Make sure **Friendly Fire (PvP)** is enabled and **Passive Mode** is off; let us know on `#138` if homing lock-on still misses on a specific aircraft.)*
+
+### Menyoo Online Launcher
+- **Join a server while the game is already running:** Added **`Join Running Game (No New Window)`** (and **`Send to Game`** in Direct Connect) in `menyoo-online-launcher.exe`, plus live auto-join detection in-game so you can join or switch servers from the launcher without opening a second game window.
+- **Auto-saving settings & profile:** Profile, DirectX 12 runner path, launch arguments, relays, friends, and characters now save automatically shortly after editing instead of requiring a manual Save click every time.
+- **1-click Online Launcher updater (`Update-Menyoo-Online.cmd`):** Added a header **`Update`** button and bundled **`Update-Menyoo-Online.cmd`** inside `Menyoo-Online-v4.2.5-Windows-x64.zip` to update the launcher, dedicated server, and Online DLL in place while keeping your `profile.json`, `server.toml`, database, and Lua `resources/` intact.
+
+### Weapons
+- **`Remove All Weapons` improvements (`GH #126`):** Improved inventory and weapon-wheel clearing so more held and stored weapons are removed cleanly while keeping fists, phone, and bags intact. Let us know on `#126` if any specific trunk weapons or sports props still stick around on your save.
+
+---
+
 ## [4.2.4] - 2026-12-13
 
 ### Online Co-Op & Menyoo Online Launcher

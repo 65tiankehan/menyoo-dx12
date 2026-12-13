@@ -2330,6 +2330,7 @@
     "Host moderation: kicks and IP-bans this player from rejoining this room!": "房主管理：踢出该玩家并按 IP 封禁其再次加入本房间！",
     "Host moderation: kicks and IP-bans this player from rejoining!": "房主管理：踢出该玩家并封禁其 IP 禁止再次加入！",
     "Host moderation: kicks and blocks this player from rejoining.": "房主管理：踢出并阻止该玩家重新加入。",
+    "Host only: summons all connected players to your current location.": "仅限房主：将所有已连接玩家传送到你的当前位置。",
     "Host or join Co-Op rooms with 1:1 shared world sync, lobbies, chat & party modes.": "创建或加入 1:1 共享世界同步联机房，支持大厅、聊天与派对模式。",
     "Host or join Co-Op rooms with shared world sync, lobbies, chat & party modes.": "创建或加入共享世界同步联机房，支持公开大厅、聊天与派对模式。",
     "Host or join a room in Online (Co-Op) to see live players here!": "在在线联机（Co-Op）中建房或加房后即可在此查看实时玩家！",

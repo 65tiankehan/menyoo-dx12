@@ -2331,6 +2331,7 @@
     "Host moderation: kicks and IP-bans this player from rejoining this room!": "Moderazione Host: espelle e banna per IP questo giocatore dall'accesso a questa stanza!",
     "Host moderation: kicks and IP-bans this player from rejoining!": "Moderazione Host: espelle e banna l'IP di questo giocatore!",
     "Host moderation: kicks and blocks this player from rejoining.": "Moderazione Host: espelle e blocca il rientro del giocatore.",
+    "Host only: summons all connected players to your current location.": "Solo host: teletrasporta tutti i giocatori connessi alla tua posizione.",
     "Host or join Co-Op rooms with 1:1 shared world sync, lobbies, chat & party modes.": "Ospita o entra in stanze Co-Op (sync mondo 1:1, lobby, chat e modalità party).",
     "Host or join Co-Op rooms with shared world sync, lobbies, chat & party modes.": "Ospita o entra in stanze Co-Op (sync mondo, lobby, chat e modalità party).",
     "Host or join a room in Online (Co-Op) to see live players here!": "Ospita o entra in una stanza Online (Co-Op) per vedere i giocatori qui!",

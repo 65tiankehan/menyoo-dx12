@@ -2330,6 +2330,7 @@
     "Host moderation: kicks and IP-bans this player from rejoining this room!": "Модерация хоста: кикает и банит игрока по IP от повторного входа!",
     "Host moderation: kicks and IP-bans this player from rejoining!": "Модерация хоста: кикает и банит этого игрока по IP!",
     "Host moderation: kicks and blocks this player from rejoining.": "Модерация Хоста: исключает и блокирует повторный вход игрока.",
+    "Host only: summons all connected players to your current location.": "Только хост: телепортирует всех подключенных игроков к вашей позиции.",
     "Host or join Co-Op rooms with 1:1 shared world sync, lobbies, chat & party modes.": "Создание/вход в Кооп с 1:1 синхронизацией мира, лобби, чатом и режимами.",
     "Host or join Co-Op rooms with shared world sync, lobbies, chat & party modes.": "Создание/вход в Кооп с синхронизацией мира, лобби, чатом и режимами.",
     "Host or join a room in Online (Co-Op) to see live players here!": "Создайте или войдите в комнату в Онлайн, чтобы видеть игроков здесь!",
