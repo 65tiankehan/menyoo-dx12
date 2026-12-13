@@ -2,6 +2,25 @@
 
 All notable updates to **Menyoo DX12** (`dxgi.dll` universal DirectX 12 overlay + cleanroom trainer).
 
+## [4.2.7] - 2026-12-13
+
+### Classic Cinematic Free Cam (`F9`)
+- **1-key Cinematic Free Cam:** Toggle Detached Free Cam directly with **`F9`** (rebindable under **`Camera -> FreeCam`** or `menyooConfig.ini`) or **`LB + D-Pad Right`** (`L1 + D-Pad Right`) while the game world keeps running and your character stays in place.
+- **Classic controls, auto-hide HUD & input lock:**
+  - Added **`Q / E` up & down** (plus triggers), **`Ctrl` slow precision speed** alongside **`Shift` fast**, camera roll on **`Z / X`** (or `LB / RB`), live FOV zoom (`+` / `-` or `D-Pad Up / Down`), and quick **`T`** teleport player to camera.
+  - Added **Auto-Hide HUD & Menu while Free Cam is active** (restoring your HUD cleanly on exit) and full game-input swallowing while flying so camera movement does not trigger player actions.
+
+### Vehicle Customs & Startup Presets
+- **`Max Performance Only` upgrade:** Added **`Max Performance Only`** under **`Vehicle -> Customs`** to upgrade engine, transmission, brakes, turbo, nitro, and armor without changing bumpers, bodywork, suspension, or wheels.
+- **Aircraft & boat vehicle safety (`GH #141`, `#146`):** Restricted **Manual Transmission**, **Hydraulics / Jump Around**, and **Suspension / Slam** to road vehicles so flying planes or helicopters and boating no longer crash or stall, kept **Wash / Auto-Wash** from cutting aircraft engines mid-flight, and preserved forward speed when hopping a moving car with Hydraulics.
+- **Saved Day Cycle Speed (`GH #145`):** **`startup_preset.ini`** now saves and restores your selected **Day Cycle Speed** (including `1:1` real-time).
+
+### Online Co-Op & Menyoo Online Launcher
+- **Water & swimming sync fix:** Fixed remote players swimming in pools or water causing FPS drops or frozen swim movement.
+- **In-app launcher update panel & staging hygiene:** Replaced instant updater launches in `menyoo-online-launcher.exe` with an in-app **Launcher Updates** panel (**`Check for Updates`**, **`Update Now`** confirmation dialog, and an optional startup check), and switched updater scripts to a standard staging folder name.
+
+---
+
 ## [4.2.6] - 2026-12-13
 
 ### Official South America Relay

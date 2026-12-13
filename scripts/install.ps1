@@ -3844,7 +3844,7 @@ function Invoke-MenyooUpdate([string]$TargetRunnerDir = "") {
     $baseForTmp = if ($resolvedTarget) { Split-Path -Parent $resolvedTarget } else { Split-Path -Parent $RepoRoot }
     $tmpRoot = ""
     if ($baseForTmp -and (Test-Path -LiteralPath $baseForTmp -PathType Container)) {
-        $candTmp = Join-Path $baseForTmp (".menyoo_update_tmp_$PID")
+        $candTmp = Join-Path $baseForTmp ("MenyooUpdateStaging_$PID")
         try {
             New-Item -ItemType Directory -Path $candTmp -Force -ErrorAction Stop | Out-Null
             $tmpRoot = $candTmp

@@ -1633,7 +1633,9 @@
     "task_vehicle_shoot_at_coord": "0x0",
     "inv_get_linked_inv": "0x0",
     "wanted_clear_recognition": "0x0",
-    "get_active_wanted_incident": "0x0"
+    "get_active_wanted_incident": "0x0",
+    "ui_exec_draw_list": "0x0",
+    "ui_filter_system": "0x0"
   },
   "builtin_cheat_vehicles": [],
   "veh_mod_categories": {
