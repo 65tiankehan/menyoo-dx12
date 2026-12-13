@@ -5645,6 +5645,10 @@
     "Covers roads, grass & cars in snow with tire snow spray (no falling flakes).": "Copre strade, erba e auto di neve con spruzzi dalle ruote (senza fiocchi in aria).",
     "Clear Ground Snow": "Rimuovi neve a terra",
     "Clears ground snow coverage and restores normal dry roads & physics.": "Rimuove la neve a terra e ripristina strade asciutte e fisica normale.",
-    "Adjust ground snow accumulation and snow physics depth (0% Off - 100% Full).": "Regola l'accumulo di neve a terra e la fisica della neve (0% Off - 100% Max)."
+    "Adjust ground snow accumulation and snow physics depth (0% Off - 100% Full).": "Regola l'accumulo di neve a terra e la fisica della neve (0% Off - 100% Max).",
+    "Reset Vehicle to Stock": "Ripristina veicolo di serie",
+    "Removes applied custom parts, presets, tint & neon back to stock!": "Rimuove parti personalizzate, vetri oscurati e neon tornando allo stock.",
+    "WARNING: Do Not Save as NPC": "AVVISO: Non salvare come NPC",
+    "Restore Jason/Lucia before saving — saving as an NPC can break your model on reload!": "Ripristina Jason/Lucia prima di salvare o il modello può rompersi al carico."
   }
 }

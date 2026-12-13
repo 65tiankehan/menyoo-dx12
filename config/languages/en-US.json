@@ -5645,6 +5645,10 @@
     "Covers roads, grass & cars in snow with tire snow spray (no falling flakes).": "Covers roads, grass & cars in snow with tire snow spray (no falling flakes).",
     "Clear Ground Snow": "Clear Ground Snow",
     "Clears ground snow coverage and restores normal dry roads & physics.": "Clears ground snow coverage and restores normal dry roads & physics.",
-    "Adjust ground snow accumulation and snow physics depth (0% Off - 100% Full).": "Adjust ground snow accumulation and snow physics depth (0% Off - 100% Full)."
+    "Adjust ground snow accumulation and snow physics depth (0% Off - 100% Full).": "Adjust ground snow accumulation and snow physics depth (0% Off - 100% Full).",
+    "Reset Vehicle to Stock": "Reset Vehicle to Stock",
+    "Removes applied custom parts, presets, tint & neon back to stock!": "Removes applied custom parts, presets, tint & neon back to stock!",
+    "WARNING: Do Not Save as NPC": "WARNING: Do Not Save as NPC",
+    "Restore Jason/Lucia before saving — saving as an NPC can break your model on reload!": "Restore Jason/Lucia before saving — saving as an NPC can break your model on reload!"
   }
 }

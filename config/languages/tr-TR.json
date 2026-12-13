@@ -5644,6 +5644,10 @@
     "Covers roads, grass & cars in snow with tire snow spray (no falling flakes).": "Yolları, çimleri ve araçları karla kaplar, tekerden kar püskürtür (yağışsız).",
     "Clear Ground Snow": "Yerdeki Karı Temizle",
     "Clears ground snow coverage and restores normal dry roads & physics.": "Yerdeki karı temizler ve normal kuru yol ile fiziği geri yükler.",
-    "Adjust ground snow accumulation and snow physics depth (0% Off - 100% Full).": "Yerdeki kar birikimini ve kar fiziği derinliğini ayarlar (0% Kapalı - 100% Tam)."
+    "Adjust ground snow accumulation and snow physics depth (0% Off - 100% Full).": "Yerdeki kar birikimini ve kar fiziği derinliğini ayarlar (0% Kapalı - 100% Tam).",
+    "Reset Vehicle to Stock": "Aracı Stok Haline Sıfırla",
+    "Removes applied custom parts, presets, tint & neon back to stock!": "Takılı özel parçaları, cam filmini ve neonu kaldırıp stoka döndürür.",
+    "WARNING: Do Not Save as NPC": "UYARI: NPC Olarak Kaydetmeyin",
+    "Restore Jason/Lucia before saving — saving as an NPC can break your model on reload!": "Kaydetmeden önce Jason/Lucia'ya dönün; yoksa model yüklemede bozulabilir."
   }
 }

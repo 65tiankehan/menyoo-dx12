@@ -5644,6 +5644,10 @@
     "Covers roads, grass & cars in snow with tire snow spray (no falling flakes).": "使道路、草地和车辆覆盖积雪并触发轮胎扬雪效果（暂无空中飘雪）。",
     "Clear Ground Snow": "清除地面积雪",
     "Clears ground snow coverage and restores normal dry roads & physics.": "清除地面积雪并恢复正常干燥路面与物理效果。",
-    "Adjust ground snow accumulation and snow physics depth (0% Off - 100% Full).": "调整地面积雪覆盖度与雪地物理深度（0% 关闭 - 100% 满）。"
+    "Adjust ground snow accumulation and snow physics depth (0% Off - 100% Full).": "调整地面积雪覆盖度与雪地物理深度（0% 关闭 - 100% 满）。",
+    "Reset Vehicle to Stock": "恢复车辆为原厂状态",
+    "Removes applied custom parts, presets, tint & neon back to stock!": "移除已安装的改装件、预设、车窗贴膜和霓虹灯，恢复原厂状态。",
+    "WARNING: Do Not Save as NPC": "警告：请勿以 NPC 模型存档",
+    "Restore Jason/Lucia before saving — saving as an NPC can break your model on reload!": "存档前请先恢复为杰森/露西娅，否则读档后角色模型可能异常。"
   }
 }
