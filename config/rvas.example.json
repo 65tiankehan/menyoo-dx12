@@ -388,7 +388,8 @@
     "veh_paint_cat_wheel_rim3": "0x0",
     "g_proj_detonable_count": "0x0",
     "g_input_action_map": "0x0",
-    "g_cooldown_mgr_counter": "0x00000000"
+    "g_cooldown_mgr_counter": "0x00000000",
+    "g_crime_report_tunables": "0x00000000"
   },
   "offsets": {
     "entity_draw_handler": "0x0",
@@ -1643,7 +1644,8 @@
     "cooldown_mgr_clear_2": "0x00000000",
     "cooldown_mgr_clear_3": "0x00000000",
     "cooldown_mgr_clear_4": "0x00000000",
-    "get_veh_lockon_comp": "0x00000000"
+    "get_veh_lockon_comp": "0x00000000",
+    "get_entity_from_ph_handle": "0x00000000"
   },
   "builtin_cheat_vehicles": [],
   "veh_mod_categories": {

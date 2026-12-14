@@ -2,6 +2,30 @@
 
 All notable updates to **Menyoo DX12** (`dxgi.dll` universal DirectX 12 overlay + cleanroom trainer).
 
+## [4.2.9] - 2026-12-13
+
+### Classic Object Spooner (`F9`)
+- **Full Classic `F9` Object Spooner Camera & HUD:** Added Classic **`F9`** Object Spooner Camera (choose between Object Spooner and HUD-free Cinematic Free Cam via **`F9 Keybind Mode`**) with a live color-coded crosshair, 3D wireframe bounding boxes, top-right spawned-entity counters, and a dynamic bottom control bar.
+- **In-camera controls & live crosshair Spawn Previews:**
+  - Hold **`LMB`** to drag aimed entities, **`Scroll`** to pitch or adjust drag distance, **`Q / E`** to roll (or rotate Spawn Previews), **`RMB`** to open **Entity Properties** in place without leaving Spooner Camera, **`Up`** to toggle Database tracking, **`Del`** to delete, **`C`** to clone, **`M`** to drop world markers, and **`F`** to open or close the Spooner menu in-camera.
+  - Added live crosshair Spawn Previews for Objects, Vehicles, and Peds, an interactive **Entity Properties** menu (real physics collision, dynamic physics, frozen, health, invincible, fireproof, visibility, opacity, gravity, scale, attachments, Vehicle Quick-Edit, and Ped options), world markers, and extended scene/map saving and loading.
+
+### Story Mode Safety, Trainer & Localization
+- **Story Mode save-blocking fix (`GH #149`, `GH #132`):** Updated `Never Wanted`, single-player vehicle spawning, `Heal & Refill`, wanted adjustments, weather cycling, and built-in cheat flags so trainer actions no longer lock Story Mode saving.
+- **Full German (`Deutsch`) language pack (`GH #147`):** Added complete German localization across the entire menu.
+- **Trainer, vehicle & UI fixes (`GH #127`, `GH #148`, `GH #150`):**
+  - Added **`Police Response Delay`** (`Vanilla`, `Instant`, `10s–300s`) under **`Player`** (`GH #148`), always-visible **`Restore Original Character`** / **`Restore Male Lead`** / **`Restore Female Lead`** options, **`Copy My Current Outfit`** in Part Transferrer, **`Unlock All Weapons in Trunk / Stash`** and **`Pull Trunk Weapons to Hand`** under **`Weapons -> Ammo & Loadout`**, configurable **`Free Cam Controller Combo`** (default **`RB + D-Pad Left`**), and **`Waypoint Teleport Hotkey`** rebinding + input capture (preventing `F6` cursor clashes).
+  - Fixed **`Settings -> Pause All Cheats`** to cleanly pause and restore active cheats (including `Free Purchases` and `Disable AFK Camera`), fixed turning **`Manual Gearbox`** off while the controller hold toggle was active, synced **`Ground Snow Coverage`** back to `0%` on rain/storm weather, fixed Model/Animal Changer entries pinned in **`Favourites`**, and raised the Favourites cap to 256 (`GH #150`).
+  - Fixed explicit 3D teleports (Bookmarks, World Atlas, Custom Coords) snapping interiors to roofs or ground level, fixed **`Max All Gym Stats`** turning characters bright red (and automatically clears the red sunburn tint on already-affected saves when adjusting gym stats or resetting body morphs), preserved each protagonist's natural height when resetting body scale (`GH #127`), fixed `Strip Me` / `Strip NPC` base body layers (and synced stripped outfits in Co-Op), and fixed Auto-Pilot waypoints, Seatbelt ragdoll restore, CCTV stealth, Clear Area / Delete Gun Co-Op peer safety, and plugin gravity/unload stability.
+
+### Multiplayer, Dedicated Servers, Relays & Online Launcher
+- **Streamer-safe `Player UID` masking:** Masked **`Player UID`** by default (`••••••••••••`) with Reveal and Copy buttons in both `menyoo-online-launcher.exe` and the in-game **`Online -> Session Options`** menu.
+- **Session, party & server reliability:**
+  - Fixed Street Race finish timers and disconnect pruning, Infected Tag `[IT]` transfers, Story Co-Op cutscene skip voting and partner matching, late-join party mode updates, and clean session teardown when switching servers via **`Join Running Game`**.
+  - Added dedicated server IP bans (`banip` / `unbanip`), optional `/register` and `/login` account authentication, optional trainer policy enforcement, returning-player saved-position teleport, background relay DNS resolution, strict coordinate validation before autosave, Lua sandbox hardening (text-only `load` and configurable memory cap), and cross-IP hijack protection + rate limiting on official relays.
+
+---
+
 ## [4.2.8] - 2026-12-13
 
 ### Multiplayer, Co-Op & Dedicated Servers
