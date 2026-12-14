@@ -33,7 +33,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$SCRIPT_VERSION = "v4.2.0"
+$SCRIPT_VERSION = "v4.3.0"
 $RepoRoot = (Resolve-Path -LiteralPath (Split-Path -Parent $PSScriptRoot)).Path
 
 function Copy-TreeLiteral([string]$SrcDir, [string]$DstDir) {
@@ -734,7 +734,7 @@ function Find-CompanionDx12EngineDirs([string]$PickedDir) {
         $candExes = @(Get-ChildItem -LiteralPath $norm -Filter "*.exe" -File -ErrorAction SilentlyContinue |
             Where-Object {
                 ($_.Name -notmatch '^(menyoo-preview|unins|setup|vc_redist|dxsetup|crashpad|updater|elevat|helper)') -and
-                ($_.Name -notmatch '(?i)(launcher|launcher-setup|setup)\.exe$')
+                ($_.Name -notmatch '(?i)(launcher|launcher-setup|setup|installer[^\\]*)\.exe$')
             } |
             Sort-Object LastWriteTime -Descending |
             Select-Object -First 8)
@@ -2036,7 +2036,7 @@ function Find-NonCargoRuntimeCandidates([string]$CargoDir) {
         if (Test-IsCargoBuildDir $norm) { return }
         if ($seen.Contains($norm)) { return }
         $candExes = @(Get-ChildItem -LiteralPath $norm -Filter "*.exe" -File -ErrorAction SilentlyContinue |
-            Where-Object { ($_.Name -notmatch '^(menyoo-preview|unins|setup|vc_redist|dxsetup|crashpad|updater|elevat|helper)') -and ($_.Name -notmatch '(?i)(launcher|launcher-setup|setup)\.exe$') } |
+            Where-Object { ($_.Name -notmatch '^(menyoo-preview|unins|setup|vc_redist|dxsetup|crashpad|updater|elevat|helper)') -and ($_.Name -notmatch '(?i)(launcher|launcher-setup|setup|installer[^\\]*)\.exe$') } |
             Sort-Object LastWriteTime -Descending |
             Select-Object -First 6)
         $dxExes = @($candExes | Where-Object { Test-ExeImportsDx12 $_.FullName })
@@ -2087,7 +2087,7 @@ function Install-IntoGameFolder([string]$Dir, [bool]$AllowRedirect = $false, [st
         $hasMsGameCfg = Test-Path -LiteralPath (Join-Path $Dir "MicrosoftGame.Config")
         $hasRpfFiles  = Test-HasRpfFiles $Dir
         $exes         = @(Get-ChildItem -LiteralPath $Dir -Filter "*.exe" -File -ErrorAction SilentlyContinue)
-        $nonWrapExes  = @($exes | Where-Object { $_.Name -notmatch '(?i)(launcher|launcher-setup|setup)\.exe$' })
+        $nonWrapExes  = @($exes | Where-Object { $_.Name -notmatch '(?i)(launcher|launcher-setup|setup|installer[^\\]*)\.exe$' })
         $hasD3D12Core = ((Test-Path -LiteralPath (Join-Path $Dir "D3D12\D3D12Core.dll")) -or (Test-Path -LiteralPath (Join-Path $Dir "D3D12Core.dll"))) -and ($nonWrapExes.Count -gt 0)
         $dx12Exes     = @($nonWrapExes | Where-Object { Test-ExeImportsDx12 $_.FullName })
         $isRawGameData = ($hasMsGameCfg -or $hasRpfFiles) -and ($dx12Exes.Count -eq 0) -and (-not $hasD3D12Core)
@@ -2221,7 +2221,7 @@ function Install-IntoGameFolder([string]$Dir, [bool]$AllowRedirect = $false, [st
             $hasMsGameCfg = Test-Path -LiteralPath (Join-Path $Dir "MicrosoftGame.Config")
             $hasRpfFiles  = Test-HasRpfFiles $Dir
             $exes = @(Get-ChildItem -LiteralPath $Dir -Filter "*.exe" -File -ErrorAction SilentlyContinue)
-            $nonWrapExes = @($exes | Where-Object { $_.Name -notmatch '(?i)(launcher|launcher-setup|setup)\.exe$' })
+            $nonWrapExes = @($exes | Where-Object { $_.Name -notmatch '(?i)(launcher|launcher-setup|setup|installer[^\\]*)\.exe$' })
             $hasD3D12Core = ((Test-Path -LiteralPath (Join-Path $Dir "D3D12\D3D12Core.dll")) -or (Test-Path -LiteralPath (Join-Path $Dir "D3D12Core.dll"))) -and ($nonWrapExes.Count -gt 0)
             $dx12Exes = @($nonWrapExes | Where-Object { Test-ExeImportsDx12 $_.FullName })
         } elseif ($runtimeCands.Count -gt 0) {
@@ -2276,7 +2276,7 @@ function Install-IntoGameFolder([string]$Dir, [bool]$AllowRedirect = $false, [st
             $hasMsGameCfg = Test-Path -LiteralPath (Join-Path $Dir "MicrosoftGame.Config")
             $hasRpfFiles  = Test-HasRpfFiles $Dir
             $exes = @(Get-ChildItem -LiteralPath $Dir -Filter "*.exe" -File -ErrorAction SilentlyContinue)
-            $nonWrapExes = @($exes | Where-Object { $_.Name -notmatch '(?i)(launcher|launcher-setup|setup)\.exe$' })
+            $nonWrapExes = @($exes | Where-Object { $_.Name -notmatch '(?i)(launcher|launcher-setup|setup|installer[^\\]*)\.exe$' })
             $hasD3D12Core = ((Test-Path -LiteralPath (Join-Path $Dir "D3D12\D3D12Core.dll")) -or (Test-Path -LiteralPath (Join-Path $Dir "D3D12Core.dll"))) -and ($nonWrapExes.Count -gt 0)
             $dx12Exes = @($nonWrapExes | Where-Object { Test-ExeImportsDx12 $_.FullName })
         }
@@ -3268,7 +3268,7 @@ function Find-AutoDetectedDx12Targets {
         if ((-not $IsUpgradeHint) -and ($norm -match '^[A-Za-z]:\\(Windows|ProgramData|\$Recycle\.Bin|System Volume Information)(\\|$)')) { return }
         if ($seen.Contains($norm)) { return }
         $candExes = @(Get-ChildItem -LiteralPath $norm -Filter "*.exe" -File -ErrorAction SilentlyContinue |
-            Where-Object { ($_.Name -notmatch $skipExeRx) -and ($_.Name -notmatch '(?i)(launcher|launcher-setup|setup)\.exe$') } |
+            Where-Object { ($_.Name -notmatch $skipExeRx) -and ($_.Name -notmatch '(?i)(launcher|launcher-setup|setup|installer[^\\]*)\.exe$') } |
             Sort-Object LastWriteTime -Descending |
             Select-Object -First 6)
         $dxExes = @($candExes | Where-Object { Test-ExeImportsDx12 $_.FullName })
@@ -3350,7 +3350,7 @@ function Find-AutoDetectedDx12Targets {
             if ($ep -match '^[A-Za-z]:\\(Program Files|Program Files \(x86\)|ProgramData)\\') { continue }
             if ($ep -match '\\AppData\\(Local|Roaming)\\(Programs|Microsoft|Google|Mozilla|Discord|NVIDIA|AMD|Intel|Antigravity|Spotify|Slack|Teams|OneDrive|Packages)\\') { continue }
             $exeLeaf = [System.IO.Path]::GetFileName($ep)
-            if (($exeLeaf -match $skipExeRx) -or ($exeLeaf -match '(?i)(launcher|launcher-setup|setup)\.exe$')) { continue }
+            if (($exeLeaf -match $skipExeRx) -or ($exeLeaf -match '(?i)(launcher|launcher-setup|setup|installer[^\\]*)\.exe$')) { continue }
             $procDir = Split-Path -Parent $ep
             if ($procDir -and (-not $seen.Contains($procDir)) -and (Test-ExeImportsDx12 $ep)) {
                 & $tryCandidate $procDir $false

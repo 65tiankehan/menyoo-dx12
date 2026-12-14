@@ -2,6 +2,31 @@
 
 All notable updates to **Menyoo DX12** (`dxgi.dll` universal DirectX 12 overlay + cleanroom trainer).
 
+## [4.3.0] - 2026-12-14
+
+### Story Mode Co-Op (2-Player Duo & 4-Player Squad)
+- **1-click Story Co-Op hosting & cleaner menus:** Added **Host Story Co-Op** (`2P Classic Duo` or `4P Squad`) and **Host Free Roam** right at the top of the `Online` menu, simplified Session Options (`Traffic & Crowds: Normal / Empty`), and moved entity caps under `Advanced Network`.
+- **Story Partner stability & 4-player squads:** Rebuilt Story Partner handling so your partner stays synced without spawning duplicate AI partners or disappearing; in 4-player squads, the next teammate automatically becomes Story Partner if the current partner disconnects (or choose any teammate manually via `Set as Story Partner` in `Players & Teleport`).
+- **Native mission objectives, subtitles & blips for guests:** Guests now receive native bottom-center mission objectives, spoken dialogue subtitles, search-zone circles, and mission blips directly on the minimap and pause map, with automatic cleanup when a mission ends or you leave the session.
+- **Mission doors, interiors, props & checkpoint recovery:** Added syncing for mission door lock/open states, mission interior pinning, mission props, seated mission vehicle occupants, checkpoint retries, and screen fades, and blocked conflicting local mission starts on guests.
+- **Guest combat & vehicle sync:** Fixed guest kills and rapid-fire shots not counting against Host mission enemies, and fixed a bug where guests entering synced cars could clip through the floor or get locked out of driving. *(Story Mode Co-Op covers a wide set of scripted missions — if you run into a mission-specific desync or stuck objective, please report the mission name and your `menyoo_proxy.log`.)*
+
+### Multiplayer & HUD Polish
+- **Pause Map pins & clean overlay hiding:** Native remote-player pins now appear on both the minimap and pause map, and Co-Op HUD overlays cleanly hide while the pause menu or map is open.
+- **Readability & ride smoothness:** Added overhead armor bars and `[Partner]` badges, fixed the guest player-count display in 2P/4P Story lobbies, smoothed high-speed shared vehicle rides, and improved weather, snow, clock, and police siren sync.
+
+### Controls, Trainer & Installer Fixes
+- **Free Cam & Object Spooner polish:** Moved **Free Cam / Spooner Hotkey** and **Free Cam Controller Combo** to the top of `Settings -> Controls` (defaulting the controller combo to `Off` so it does not trigger by accident), and fixed exiting `F9` Object Spooner Camera leaving the top `OBJECT SPOONER` banner stuck on screen.
+- **Trainer & wardrobe fixes (`#100`, `#127`, `#146`):**
+  - Fixed `No Gym Workout Cooldown` hiding Story Mode missions (`#127`).
+  - Fixed `No Recoil` corrupting nearby weapon modifier memory and added safeguards for aircraft flight (`#146` — please let us know if any specific aircraft or save still behaves oddly).
+  - Fixed `Live Stats` not allowing you to lower integer or float values with the Left arrow.
+  - Fixed `Separate Body Profiles` leaking body scales and morphs across protagonist switches.
+  - Fixed `Remove Active Slot (Shoes)` leaving sneakers on, fixed saved outfits on protagonists (`#100`), and skipped protagonists when stripping nearby NPCs.
+- **Installer, universal proxy & localization:** Updated the installer and universal DirectX 12 proxy to ignore `*installer*.exe` helper executables, and updated all 9 language packs.
+
+---
+
 ## [4.2.9] - 2026-12-13
 
 ### Classic Object Spooner (`F9`)
