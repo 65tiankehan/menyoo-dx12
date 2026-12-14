@@ -5842,6 +5842,16 @@
     "Auto-Hide HUD ON": "自动隐藏界面：开",
     "Auto-Hide HUD OFF": "自动隐藏界面：关",
     "Classic Q/E Up & Down": "经典 Q/E 升降",
-    "Legacy Q/E Roll": "旧版 Q/E 翻滚"
+    "Legacy Q/E Roll": "旧版 Q/E 翻滚",
+    "First-Person Body Mode": "第一人称身体显示模式",
+    "Head Only (Real Body)": "仅隐藏头部（真实身体）",
+    "Hide Whole Body": "隐藏整个身体",
+    "Show Full Body": "显示完整身体",
+    "Head Only hides head/hair/hats so real body & arms stay visible; or hide/show full body.": "仅隐藏头部/头发/帽子，保留真实身体与手臂可见；也可隐藏或显示全身。",
+    "Show Speedometer in 1P Driving": "第一人称驾驶时显示速度表",
+    "Automatically shows the digital speedometer while driving in First-Person!": "在第一人称驾驶载具时自动显示数字速度表！",
+    "1P Driving Speedo ON": "第一人称速度表：开",
+    "1P Driving Speedo OFF": "第一人称速度表：关",
+    "---Wheels & Tires---": "---车轮与轮胎---"
   }
 }

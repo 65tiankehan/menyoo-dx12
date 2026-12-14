@@ -5843,6 +5843,16 @@
     "Auto-Hide HUD ON": "Nascondi HUD ATTIVO",
     "Auto-Hide HUD OFF": "Nascondi HUD DISATTIVO",
     "Classic Q/E Up & Down": "Classico Q/E Su/Giu",
-    "Legacy Q/E Roll": "Rollio Q/E Classico"
+    "Legacy Q/E Roll": "Rollio Q/E Classico",
+    "First-Person Body Mode": "Modalita Corpo in 1a Persona",
+    "Head Only (Real Body)": "Solo Testa (Corpo Reale)",
+    "Hide Whole Body": "Nascondi Tutto il Corpo",
+    "Show Full Body": "Mostra Tutto il Corpo",
+    "Head Only hides head/hair/hats so real body & arms stay visible; or hide/show full body.": "Solo Testa nasconde testa/capelli/cappelli lasciando corpo e braccia visibili.",
+    "Show Speedometer in 1P Driving": "Tachimetro alla Guida in 1P",
+    "Automatically shows the digital speedometer while driving in First-Person!": "Mostra automaticamente il tachimetro digitale guidando in prima persona.",
+    "1P Driving Speedo ON": "Tachimetro 1P ATTIVO",
+    "1P Driving Speedo OFF": "Tachimetro 1P DISATTIVO",
+    "---Wheels & Tires---": "---Ruote e Pneumatici---"
   }
 }

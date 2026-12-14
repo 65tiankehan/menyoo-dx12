@@ -382,10 +382,13 @@
     "veh_paint_cat_wheel": "0x0",
     "veh_base_palette_store_ptr": "0x0",
     "veh_spec_palette_store_ptr": "0x0",
+    "veh_metallic_spec_palette_store_ptr": "0x0",
+    "veh_mod_comp_flush_color_state": "0x0",
     "veh_paint_cat_wheel_rim2": "0x0",
     "veh_paint_cat_wheel_rim3": "0x0",
     "g_proj_detonable_count": "0x0",
-    "g_input_action_map": "0x0"
+    "g_input_action_map": "0x0",
+    "g_cooldown_mgr_counter": "0x00000000"
   },
   "offsets": {
     "entity_draw_handler": "0x0",
@@ -1635,7 +1638,12 @@
     "wanted_clear_recognition": "0x0",
     "get_active_wanted_incident": "0x0",
     "ui_exec_draw_list": "0x0",
-    "ui_filter_system": "0x0"
+    "ui_filter_system": "0x0",
+    "cooldown_mgr_clear_1": "0x00000000",
+    "cooldown_mgr_clear_2": "0x00000000",
+    "cooldown_mgr_clear_3": "0x00000000",
+    "cooldown_mgr_clear_4": "0x00000000",
+    "get_veh_lockon_comp": "0x00000000"
   },
   "builtin_cheat_vehicles": [],
   "veh_mod_categories": {

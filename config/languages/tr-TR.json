@@ -5842,6 +5842,16 @@
     "Auto-Hide HUD ON": "Otomatik HUD Gizleme ACIK",
     "Auto-Hide HUD OFF": "Otomatik HUD Gizleme KAPALI",
     "Classic Q/E Up & Down": "Klasik Q/E Yukari/Asagi",
-    "Legacy Q/E Roll": "Eski Q/E Egim Modu"
+    "Legacy Q/E Roll": "Eski Q/E Egim Modu",
+    "First-Person Body Mode": "1. Sahis Govde Modu",
+    "Head Only (Real Body)": "Sadece Kafa (Gercek Govde)",
+    "Hide Whole Body": "Tum Govdeyi Gizle",
+    "Show Full Body": "Tum Govdeyi Goster",
+    "Head Only hides head/hair/hats so real body & arms stay visible; or hide/show full body.": "Sadece Kafa, govde ve kollari gorunur tutarak kafa, sac ve sapkayi gizler.",
+    "Show Speedometer in 1P Driving": "1. Sahis Suruste Hiz Gostergesi",
+    "Automatically shows the digital speedometer while driving in First-Person!": "Birinci sahista araba surerken dijital hiz gostergesini otomatik gosterir!",
+    "1P Driving Speedo ON": "1P Hiz Gostergesi ACIK",
+    "1P Driving Speedo OFF": "1P Hiz Gostergesi KAPALI",
+    "---Wheels & Tires---": "---Tekerlekler ve Lastikler---"
   }
 }

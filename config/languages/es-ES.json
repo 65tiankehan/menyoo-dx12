@@ -5842,6 +5842,16 @@
     "Auto-Hide HUD ON": "Ocultar HUD ACTIVADO",
     "Auto-Hide HUD OFF": "Ocultar HUD DESACTIVADO",
     "Classic Q/E Up & Down": "Clasico Q/E Subir/Bajar",
-    "Legacy Q/E Roll": "Giro Clasico Q/E"
+    "Legacy Q/E Roll": "Giro Clasico Q/E",
+    "First-Person Body Mode": "Modo de Cuerpo en 1P",
+    "Head Only (Real Body)": "Solo Cabeza (Cuerpo Real)",
+    "Hide Whole Body": "Ocultar Cuerpo Completo",
+    "Show Full Body": "Mostrar Cuerpo Completo",
+    "Head Only hides head/hair/hats so real body & arms stay visible; or hide/show full body.": "Solo Cabeza oculta cabeza/pelo/gorros manteniendo cuerpo y brazos visibles.",
+    "Show Speedometer in 1P Driving": "Velocimetro al Conducir en 1P",
+    "Automatically shows the digital speedometer while driving in First-Person!": "Muestra el velocimetro digital automaticamente al conducir en 1a persona.",
+    "1P Driving Speedo ON": "Velocimetro 1P ACTIVADO",
+    "1P Driving Speedo OFF": "Velocimetro 1P DESACTIVADO",
+    "---Wheels & Tires---": "---Ruedas y Neumaticos---"
   }
 }

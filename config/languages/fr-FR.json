@@ -5842,6 +5842,16 @@
     "Auto-Hide HUD ON": "Masquage HUD ACTIVE",
     "Auto-Hide HUD OFF": "Masquage HUD DESACTIVE",
     "Classic Q/E Up & Down": "Classique Q/E Haut/Bas",
-    "Legacy Q/E Roll": "Roulis Q/E Classique"
+    "Legacy Q/E Roll": "Roulis Q/E Classique",
+    "First-Person Body Mode": "Mode Corps en 1re Personne",
+    "Head Only (Real Body)": "Tete Seule (Corps Reel)",
+    "Hide Whole Body": "Masquer Tout le Corps",
+    "Show Full Body": "Afficher Tout le Corps",
+    "Head Only hides head/hair/hats so real body & arms stay visible; or hide/show full body.": "Tete Seule masque tete/cheveux/chapeaux tout en gardant corps et bras visibles.",
+    "Show Speedometer in 1P Driving": "Compteur en Conduite 1re Pers.",
+    "Automatically shows the digital speedometer while driving in First-Person!": "Affiche automatiquement le compteur numerique en conduite 1re personne.",
+    "1P Driving Speedo ON": "Compteur 1P ACTIVE",
+    "1P Driving Speedo OFF": "Compteur 1P DESACTIVE",
+    "---Wheels & Tires---": "---Roues et Pneus---"
   }
 }

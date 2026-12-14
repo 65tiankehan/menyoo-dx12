@@ -5843,6 +5843,16 @@
     "Auto-Hide HUD ON": "Auto-Hide HUD ON",
     "Auto-Hide HUD OFF": "Auto-Hide HUD OFF",
     "Classic Q/E Up & Down": "Classic Q/E Up & Down",
-    "Legacy Q/E Roll": "Legacy Q/E Roll"
+    "Legacy Q/E Roll": "Legacy Q/E Roll",
+    "First-Person Body Mode": "First-Person Body Mode",
+    "Head Only (Real Body)": "Head Only (Real Body)",
+    "Hide Whole Body": "Hide Whole Body",
+    "Show Full Body": "Show Full Body",
+    "Head Only hides head/hair/hats so real body & arms stay visible; or hide/show full body.": "Head Only hides head/hair/hats so real body & arms stay visible; or hide/show full body.",
+    "Show Speedometer in 1P Driving": "Show Speedometer in 1P Driving",
+    "Automatically shows the digital speedometer while driving in First-Person!": "Automatically shows the digital speedometer while driving in First-Person!",
+    "1P Driving Speedo ON": "1P Driving Speedo ON",
+    "1P Driving Speedo OFF": "1P Driving Speedo OFF",
+    "---Wheels & Tires---": "---Wheels & Tires---"
   }
 }

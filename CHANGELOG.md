@@ -2,6 +2,37 @@
 
 All notable updates to **Menyoo DX12** (`dxgi.dll` universal DirectX 12 overlay + cleanroom trainer).
 
+## [4.2.8] - 2026-12-13
+
+### Multiplayer, Co-Op & Dedicated Servers
+- **Custom & copied NPC outfit sync (`GH #100`):** Expanded synced wardrobe capacity to 64 items with clothing prioritized over tattoos, added hair color and item variation sync, streamed donor character models for copied NPC looks, and stripped previous clothing cleanly when swapping to custom or composed outfits. *(Let us know on `#100` if any specific wardrobe pieces still fail to show up on another player's screen.)*
+- **Traffic, vehicle paint & mods sync:**
+  - Fixed floating bus and car passengers left behind after ambient vehicles despawn, and stopped local drivers from disappearing out of rolling cars nearby.
+  - Fixed custom body and wheel paint (including jet black and unmodded cars), headlights, plates, and full mod kits failing to apply on remote players' cars when vehicle models finish streaming in.
+- **Combat, movement & world sync:**
+  - Fixed menu-given weapons failing to play gunshot audio for remote players, fixed Minigun gunfire and Flare/Bow/Stun Gun handling in Co-Op, and fixed remote melee attacks getting characters stuck in a prone/crawling pose.
+  - Fixed crouched/prone aiming stances, smoother high-ping catch-up without snapback, synced emotes, instant seat-switching and vehicle exits, carjack duplicate cars, shared wanted-level races (while respecting `Never Wanted`), water swimming/climb-out buoyancy, and clearing shared Spooner maps on Guests.
+- **64-slot Dedicated Servers & Relays:**
+  - Fixed players #17–64 not appearing in larger dedicated lobbies, prevented duplicate-account reconnects from rolling back saved cash or leaving ghosts, improved full-auto PvP hit registration and server-side damage checks, added distance-based state throttling, cached player/vehicle appearance on the server for clean late-joins, and made official relays remove disconnected peers immediately.
+
+### Vehicles, Weapons, Player & Camera
+- **Vehicle handling, power & paint:**
+  - Recalibrated **Tire Grip** (finer `0.05x` steps) and **Engine Power** so live vehicle stats update and values below `1.0x` reduce power smoothly, stopped standing burnouts from cutting out, removed the broken Tire Smoke color option that interfered with vehicle speed, and fixed sticky cached paint overriding Auto Shop resprays.
+  - Fixed **`Everyone Ignores Player`** periodically closing Auto Shop doors and pacifying non-hostile shopkeepers.
+- **Weapons & loadouts (`GH #126`):**
+  - Tightened **No Recoil & Perfect Accuracy** so weapon swaps apply immediately with deeper spread reduction.
+  - Moved sports props out of combat weapon presets, excluded placeholder duplicate weapons from themed loadouts, and expanded **`Remove All Weapons`** to disarm first and clear stored vehicle trunk inventories. *(Please report on `#126` if any specific item still remains on your save.)*
+- **Gym, fitness, BuckMe, homing & voice (`GH #136`, `GH #137`, `GH #138`):**
+  - Cleared all five workout cooldown tables, fixed muscle stat updates in the Phone/Pause readout, and preserved `5/5` steroid strength tiers instead of resetting them back to `4/4`.
+  - Updated **`Unlock Bank & Workshops`** and BuckMe cash actions with a multi-step setup flow for early- and late-game saves that do not yet have an active bank account. *(Let us know on `#137` if your save still refuses to open the bank account.)*
+  - Improved aircraft homing missile lock-on against airborne targets in Co-Op/LAN PvP (`GH #138`).
+  - Fixed **`Protagonist Voice on NPC Swap`** blocking Greet and Taunt prompts on swapped characters.
+- **First-Person Real-Body Mode & 1P Speedometer:**
+  - Upgraded First-Person body hiding into **`First-Person Body Mode`** under **`Camera -> First-Person`** (`Head Only (Real Body)` by default so your torso, arms, and legs remain visible without hair/hat clipping, plus `Hide Whole Body` and `Show Full Body`).
+  - Added **`Show Speedometer in 1P Driving`** (enabled by default) with smooth live vehicle speed updates while driving in First-Person.
+
+---
+
 ## [4.2.7] - 2026-12-13
 
 ### Classic Cinematic Free Cam (`F9`)

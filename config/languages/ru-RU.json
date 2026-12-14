@@ -5842,6 +5842,16 @@
     "Auto-Hide HUD ON": "Авто-скрытие HUD ВКЛ",
     "Auto-Hide HUD OFF": "Авто-скрытие HUD ВЫКЛ",
     "Classic Q/E Up & Down": "Классика: Q/E вверх/вниз",
-    "Legacy Q/E Roll": "Старый режим: крен Q/E"
+    "Legacy Q/E Roll": "Старый режим: крен Q/E",
+    "First-Person Body Mode": "Режим тела от 1-го лица",
+    "Head Only (Real Body)": "Только голова (реальное тело)",
+    "Hide Whole Body": "Скрыть все тело",
+    "Show Full Body": "Показать все тело",
+    "Head Only hides head/hair/hats so real body & arms stay visible; or hide/show full body.": "Только голова скрывает голову/волосы/шапки, оставляя тело и руки видимыми.",
+    "Show Speedometer in 1P Driving": "Спидометр при езде от 1-го лица",
+    "Automatically shows the digital speedometer while driving in First-Person!": "Автоматически показывает цифровой спидометр при вождении от 1-го лица!",
+    "1P Driving Speedo ON": "1P-спидометр ВКЛ",
+    "1P Driving Speedo OFF": "1P-спидометр ВЫКЛ",
+    "---Wheels & Tires---": "---Колеса и шины---"
   }
 }
