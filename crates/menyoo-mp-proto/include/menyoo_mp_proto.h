@@ -128,6 +128,12 @@ extern "C" {
 #define MYCP_ACT_IN_CUTSCENE    (1u << 12)
 #define MYCP_ACT_RELOAD         (1u << 13)
 #define MYCP_ACT_MELEE          (1u << 14)
+#define MYCP_ACT_IN_INTERIOR    (1u << 15)
+
+/* Extended ped action bits (mirrored into header flags bits 13..=15) */
+#define MYCP_EXT_ACT_CLIMB      (1u << 0)
+#define MYCP_EXT_ACT_SWIM       (1u << 1)
+#define MYCP_EXT_ACT_SITTING    (1u << 2)
 
 /* Ped stance values */
 #define MYCP_STANCE_STAND       0u
@@ -216,7 +222,7 @@ extern "C" {
 #define MYCP_BAG_PLAYER_META        3u
 #define MYCP_BAG_FLAG_RETRANSMIT    (1u << 0)
 #define MYCP_BAG_FLAG_FULL_SNAPSHOT (1u << 1)
-#define MYCP_MAX_PED_OUTFIT_ITEMS   24u
+#define MYCP_MAX_PED_OUTFIT_ITEMS   64u
 #define MYCP_MAX_VEH_MOD_ITEMS      24u
 #define MYCP_MAX_PLAYER_META_NAME   24u
 

@@ -38,6 +38,6 @@ If your launcher already uses `F7`, change `open_key` under `[settings]` in `men
 ## Docs & Source
 
 - Guides: [Install](docs/INSTALL.md) · [Features](docs/FEATURES.md) · [Multiplayer](docs/MULTIPLAYER.md) · [Dedicated Servers](docs/DEDICATED_SERVERS.md) · [Lua Scripting](docs/LUA_SCRIPTING.md) · [Plugin SDK](docs/PLUGIN_SDK.md) · [Relay Hosting](docs/RELAY_HOSTING.md) · [Wire Protocol](docs/MP_WIRE_PROTOCOL.md) · [Troubleshooting](docs/TROUBLESHOOTING.md) · [Addons](docs/ADDONS_AND_CUSTOMIZATION_GUIDE.md) · [Known Issues](docs/KNOWN_ISSUES.md)
-- Source & License: The prebuilt `dxgi.dll` core is closed-source ([LICENSE](LICENSE)); the plugin SDK ([`crates/menyoo-plugin-sdk`](crates/menyoo-plugin-sdk)), multiplayer protocol & relay (`crates/menyoo-mp-proto`, `crates/menyoo-relay`), scripts, language packs, installer, and docs are MIT open-source.
+- Source & License: **100% open-source under the [MIT License](LICENSE)** — full Rust workspace including the DX12 overlay/trainer core (`src/`), universal proxy (`proxy/`), multiplayer protocol & relay (`crates/menyoo-mp-proto`, `crates/menyoo-relay`), dedicated server (`crates/menyoo-server`), standalone launcher (`crates/menyoo-launcher`), plugin SDK (`crates/menyoo-plugin-sdk`), installer, language packs, and docs.
 
 Optional tips to support development: https://ko-fi.com/joetty
